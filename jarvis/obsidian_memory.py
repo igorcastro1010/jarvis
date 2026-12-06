@@ -23,6 +23,9 @@ class ConnectedObsidianMemory:
     def search(self, query, project=None, limit=4):
         return self._store().search(query, project=project, limit=limit)
 
+    def graph_terms(self, query, project=None):
+        return self._store().graph_terms(query, project=project)
+
     def remember(self, content, project=None, category='pessoal', origin='usuario'):
         return self._store().remember(content, project=project, category=category, origin=origin)
 

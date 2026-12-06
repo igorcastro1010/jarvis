@@ -84,6 +84,10 @@ class MemoryStore:
         if linked(self.notes) or linked(folder) or linked(folder.parent): raise ValueError('Links não são permitidos')
         return folder, scope
 
+    def graph_terms(self, query, project=None):
+        from .graph_memory import related_terms
+        return related_terms(self, query, project)
+
     def _sync(self):
         if linked(self.notes): raise ValueError('Links não são permitidos')
         with self.connect() as conn:

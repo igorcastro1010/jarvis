@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Recuperação experimental usa relações do Graphify para buscar notas existentes no mesmo escopo, marcando relações como não confirmadas. Uma impressão das notas desativa a expansão se o grafo estiver ausente ou desatualizado; testes usaram grafos fictícios.
 - Memória e extração Graphify cooperantes usam bloqueio local entre processos para evitar duplicatas concorrentes e invalidar o grafo depois de novas gravações. Edições externas que não usam o bloqueio continuam fora dessa garantia.
 - A rota experimental reconhece comandos explícitos para registrar, consultar e corrigir memórias no escopo escolhido, inclusive via streaming, sem pedir ao modelo que execute a gravação.
 - O serviço de referência possui inicialização experimental, desligada por padrão, para resolver memória no cofre Obsidian já conectado; exige loopback e proteções habilitadas. Testada somente com cofres e modelos fictícios, sem ativação na instalação.
