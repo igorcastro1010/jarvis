@@ -185,19 +185,28 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
         if (agent is not None or request_body.tools or getattr(backend, "engine_id", None) != "ollama"
                 or getattr(backend, "_host", None) != "http://127.0.0.1:11434"):
             raise HTTPException(status_code=409, detail="Contexto isolado exige Ollama local sem ferramentas")
-        if len(request_body.messages) != 1 or request_body.messages[0].role != "user":
-            raise HTTPException(status_code=400, detail="Contexto isolado exige uma única mensagem do usuário")
+        from openjarvis.server.cloud_router import is_cloud_model
+        if is_cloud_model(model):
+            raise HTTPException(status_code=409, detail="Modelo de nuvem não permitido para memória por projeto")
+        if (not request_body.messages or len(request_body.messages) > 50
+                or request_body.messages[-1].role != "user"
+                or any(m.role not in ("user", "assistant") or m.tool_calls or m.tool_call_id
+                       for m in request_body.messages)):
+            raise HTTPException(status_code=400, detail="Histórico inválido para contexto isolado")
         project = request_body.jarvis_project.strip()
         if not project:
             raise HTTPException(status_code=400, detail="Projeto inválido")
+        if (any(m.jarvis_project != project for m in request_body.messages[:-1])
+                or request_body.messages[-1].jarvis_project not in (None, project)):
+            raise HTTPException(status_code=400, detail="Histórico não pertence ao projeto informado")
         try:
             from jarvis.openjarvis_memory import scoped_context
             from openjarvis.server.models import ChatMessage
 
-            context = scoped_context(store, request_body.messages[0].content,
+            context = scoped_context(store, request_body.messages[-1].content,
                                      project=None if project == "pessoal" else project)
             if context:
-                request_body.messages.insert(0, ChatMessage(role="user", content=context))
+                request_body.messages.insert(len(request_body.messages) - 1, ChatMessage(role="user", content=context))
         except (ValueError, OSError):
             raise HTTPException(status_code=503, detail="Memória por projeto indisponível") from None
         memory_service = None

@@ -19,6 +19,7 @@ class ChatMessage(BaseModel):
     name: Optional[str] = None
     tool_calls: Optional[List[Dict[str, Any]]] = None
     tool_call_id: Optional[str] = None
+    jarvis_project: Optional[str] = None
 
 
 class ChatCompletionRequest(BaseModel):
