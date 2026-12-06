@@ -9,9 +9,35 @@ from jarvis.graph_memory import update_graph
 from jarvis.openjarvis_memory import scoped_context
 import json
 import subprocess
+import os
 
 
 class GraphTests(unittest.TestCase):
+    def test_extraction_does_not_inherit_api_credentials(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); store = MemoryStore(root / 'vault')
+            store.remember('Projeto fictício', project='alpha')
+            class Result: returncode = 0
+            with patch.dict(os.environ, {'EXAMPLE_API_KEY': 'fake', 'EXAMPLE_SECRET': 'fake', 'EXAMPLE_PASSWORD': 'fake', 'EXAMPLE_ACCESS_KEY_ID': 'fake'}):
+                with patch('jarvis.graph_memory.subprocess.run', return_value=Result()) as run:
+                    update_graph(store, 'alpha', store.root / '.jarvis-grafos', root / 'graphify.exe')
+            env = run.call_args.kwargs['env']
+            self.assertNotIn('EXAMPLE_API_KEY', env)
+            self.assertNotIn('EXAMPLE_SECRET', env)
+            self.assertNotIn('EXAMPLE_PASSWORD', env)
+            self.assertNotIn('EXAMPLE_ACCESS_KEY_ID', env)
+            self.assertEqual(env['OLLAMA_BASE_URL'], 'http://127.0.0.1:11434/v1')
+
+    def test_proxy_without_loopback_exemption_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); store = MemoryStore(root / 'vault')
+            store.remember('Projeto fictício', project='alpha')
+            with patch.dict(os.environ, {'HTTPS_PROXY': 'http://example.invalid:8080'}, clear=True):
+                with patch('jarvis.graph_memory.subprocess.run') as run:
+                    with self.assertRaisesRegex(ValueError, 'proxy'):
+                        update_graph(store, 'alpha', store.root / '.jarvis-grafos', root / 'graphify.exe')
+                    run.assert_not_called()
+
     def test_extraction_reports_missing_ollama_client_without_leaking_stderr(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); store = MemoryStore(root / 'vault')

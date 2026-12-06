@@ -5,7 +5,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'integracoes' / 'OpenJarvis' / 'src'))
 from fastapi.testclient import TestClient
@@ -237,6 +237,8 @@ print('RESULT=' + json.dumps({'status': response.status_code, 'body': response.j
             self.assertEqual(client.post('/v1/chat/completions', json=request).status_code, 409)
             engine._host = 'http://127.0.0.1:11434'
             self.assertEqual(client.post('/v1/chat/completions', json={**request, 'model': 'openai/gpt-4o', 'stream': True}).status_code, 409)
+            with patch.dict(os.environ, {'HTTPS_PROXY': 'http://example.invalid:8080'}, clear=True):
+                self.assertEqual(client.post('/v1/chat/completions', json=request).status_code, 409)
             app.state.agent = MagicMock()
             self.assertEqual(client.post('/v1/chat/completions', json=request).status_code, 409)
             engine.generate.assert_not_called()

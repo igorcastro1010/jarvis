@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import threading
 import uuid
 import weakref
@@ -185,6 +186,9 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
         if (request_body.tools or getattr(backend, "engine_id", None) != "ollama"
                 or getattr(backend, "_host", None) != "http://127.0.0.1:11434"):
             raise HTTPException(status_code=409, detail="Contexto isolado exige Ollama local sem ferramentas externas")
+        from jarvis.network_policy import loopback_proxy_safe
+        if not loopback_proxy_safe(os.environ):
+            raise HTTPException(status_code=409, detail="Proxy sem exceção para Ollama local")
         from openjarvis.server.cloud_router import is_cloud_model
         if is_cloud_model(model):
             raise HTTPException(status_code=409, detail="Modelo de nuvem não permitido para memória por projeto")

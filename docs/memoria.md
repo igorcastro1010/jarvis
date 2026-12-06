@@ -22,8 +22,10 @@ Crie uma cópia ZIP local fora do cofre, sem sobrescrever outra: `.venv\Scripts\
 
 ## Graphify
 
-O ambiente isolado pode ser preparado com `powershell -ExecutionPolicy Bypass -File scripts/instalar-memoria.ps1`. Gere um grafo pessoal com `.venv\Scripts\python.exe -m jarvis.graph_memory` ou de um único projeto com `--projeto alfa`. A extração usa `http://127.0.0.1:11434/v1`, modelo `qwen2.5:3b`, e grava no cofre local. Ao corrigir ou arquivar, o grafo ativo e seus caches são movidos para `.jarvis-grafos-invalidados`, não reutilizados; eles ainda contêm dados e não são apagados. Grafos antigos em `data/grafos/` também permanecem. Não rode geração de grafo simultaneamente com edição ou arquivamento. A busca conversacional ainda não consulta o grafo.
+A extração usa `http://127.0.0.1:11434/v1` e modelo `qwen2.5:3b`. Um teste com notas fictícias funcionou em ambiente temporário separado com Python 3.14 e `graphifyy[ollama]==0.9.93`; o Graphify instalado mantém um ambiente próprio sem o cliente Python necessário à extração. Essa validação não altera a instalação nem ativa a memória no OpenJarvis.
+
+Na implementação experimental, a busca pode usar relações de um grafo do mesmo escopo para localizar notas existentes; a relação é identificada como não confirmada. Um grafo sem impressão válida das notas atuais é ignorado. Gravações e extrações que usam o mesmo bloqueio são serializadas; edições externas ao programa não participam desse bloqueio. Grafos invalidados e backups podem conservar dados e não são apagados.
 
 ## Limitações e medições
 
-Busca semântica por embeddings está pendente; o Graphify fornece relações inferidas, não uma busca semântica integrada. Não há exclusão permanente nem confirmação conversacional para isso. O reconhecimento de voz físico e as versões anteriores seguem sem homologação física. O sistema não dá ferramentas ou execução de comandos ao modelo. Um teste com 100 notas fictícias levou 2,79 s para criar e 41 ms na primeira busca, 35 ms na segunda, com 22 MiB de RSS do processo. Um grafo fictício local levou 15,73 s; uma consulta real ao Ollama com memória fictícia respondeu corretamente em 8,93 s incluindo carga. Não são benchmarks de produção.
+Busca semântica por embeddings está pendente; o Graphify fornece relações inferidas, não uma busca semântica completa. Não há exclusão permanente nem confirmação conversacional para isso. O reconhecimento de voz físico e as versões anteriores seguem sem homologação física. Os dados históricos de desempenho não são benchmarks de produção.

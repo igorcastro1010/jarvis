@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 from .memory import SECRET, default_store, linked, scope_name, tokens
+from .network_policy import loopback_proxy_safe
 
 
 def graph_source_fingerprint(store, project):
@@ -95,6 +96,11 @@ def _update_graph(store, project, output_root, executable):
     marker.write_text('', encoding='utf-8')
     original_fingerprint = graph_source_fingerprint(store, project)
     env = os.environ.copy()
+    if not loopback_proxy_safe(env):
+        raise ValueError('O proxy não possui exceção para Ollama local; extração bloqueada.')
+    for key in list(env):
+        if any(term in key.upper() for term in ('API_KEY', 'ACCESS_KEY', 'PRIVATE_KEY', 'TOKEN', 'SECRET', 'PASSWORD', 'CREDENTIAL')):
+            env.pop(key, None)
     env['OLLAMA_BASE_URL'] = 'http://127.0.0.1:11434/v1'
     env['OLLAMA_HOST'] = '127.0.0.1:11434'
     env['OLLAMA_API_KEY'] = 'local'
