@@ -182,9 +182,9 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
         backend = engine
         if isinstance(backend, GuardrailsEngine):
             backend = backend._engine
-        if (agent is not None or request_body.tools or getattr(backend, "engine_id", None) != "ollama"
+        if (request_body.tools or getattr(backend, "engine_id", None) != "ollama"
                 or getattr(backend, "_host", None) != "http://127.0.0.1:11434"):
-            raise HTTPException(status_code=409, detail="Contexto isolado exige Ollama local sem ferramentas")
+            raise HTTPException(status_code=409, detail="Contexto isolado exige Ollama local sem ferramentas externas")
         from openjarvis.server.cloud_router import is_cloud_model
         if is_cloud_model(model):
             raise HTTPException(status_code=409, detail="Modelo de nuvem não permitido para memória por projeto")
@@ -199,6 +199,15 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
         if (any(m.jarvis_project != project for m in request_body.messages[:-1])
                 or request_body.messages[-1].jarvis_project not in (None, project)):
             raise HTTPException(status_code=400, detail="Histórico não pertence ao projeto informado")
+        if agent is not None:
+            if getattr(agent, "_engine", None) is not engine:
+                raise HTTPException(status_code=409, detail="Motor do agente não corresponde ao servidor")
+            try:
+                from jarvis.scoped_agent import scoped_agent
+                agent = scoped_agent(agent, project)
+            except (ValueError, AttributeError):
+                raise HTTPException(status_code=409, detail="Agente não suporta isolamento") from None
+            use_server_agent = not request_body.stream or bool(agent._tools)
         try:
             from jarvis.openjarvis_memory import scoped_context
             from openjarvis.server.models import ChatMessage

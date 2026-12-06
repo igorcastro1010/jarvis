@@ -15,6 +15,52 @@ from jarvis.memory import MemoryStore
 
 
 class ScopedApiTests(unittest.TestCase):
+    def test_scoped_real_orchestrator_executes_only_allowed_fictitious_tool(self):
+        from openjarvis.agents.orchestrator import OrchestratorAgent
+        from openjarvis.tools._stubs import BaseTool, ToolSpec
+        from openjarvis.core.types import ToolResult
+        class Tool(BaseTool):
+            def __init__(self, name): self._spec = ToolSpec(name=name, description='fictício'); self.calls = 0
+            @property
+            def spec(self): return self._spec
+            def execute(self, **kwargs):
+                self.calls += 1
+                return ToolResult(tool_name=self.spec.name, content='métrica fictícia', success=True)
+        with tempfile.TemporaryDirectory() as root:
+            store = MemoryStore(root)
+            store.remember('O painel fictício é azul', project='Racha Fortalaka')
+            metric, graph = Tool('local_metricas'), Tool('graph_stats')
+            engine = MagicMock()
+            engine.engine_id = 'ollama'
+            engine._host = 'http://127.0.0.1:11434'
+            engine.generate.side_effect = [
+                {'content': '', 'tool_calls': [{'name': 'local_metricas', 'arguments': '{}'},
+                                               {'name': 'graph_stats', 'arguments': '{}'}]},
+                {'content': 'resposta fictícia', 'tool_calls': []},
+            ]
+            agent = OrchestratorAgent(engine, 'teste', tools=[metric, graph], max_turns=2)
+            cfg = JarvisConfig()
+            cfg.security.enabled = False
+            cfg.analytics.enabled = False
+            cfg.traces.enabled = False
+            cfg.agent.context_from_memory = True
+            app = create_app(engine, 'teste', config=cfg, agent=agent, scoped_memory=store)
+            request = {'model': 'teste', 'jarvis_project': 'Racha Fortalaka',
+                       'messages': [{'role': 'user', 'content': 'Qual a cor do painel fictício?'}]}
+            response = TestClient(app).post('/v1/chat/completions', json=request)
+            self.assertEqual(response.status_code, 200, response.text)
+            engine.generate.side_effect = [
+                {'content': '', 'tool_calls': [{'name': 'local_metricas', 'arguments': '{}'}]},
+                {'content': 'resposta fictícia', 'tool_calls': []},
+            ]
+            streamed = TestClient(app).post('/v1/chat/completions', json={**request, 'stream': True})
+            self.assertEqual(streamed.status_code, 200)
+            self.assertIn('resposta fictícia', streamed.text)
+            self.assertEqual(metric.calls, 2)
+            self.assertEqual(graph.calls, 0)
+            self.assertIn('azul', str(engine.generate.call_args_list))
+            self.assertEqual(set(agent._executor._tools), {'local_metricas', 'graph_stats'})
+
     def test_fictitious_memory_survives_app_process_restart(self):
         source = Path(__file__).resolve().parents[1]
         script = '''
