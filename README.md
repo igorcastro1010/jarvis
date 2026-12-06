@@ -1,5 +1,15 @@
 # Jarvis
 
+## OpenJarvis atual
+
+O OpenJarvis oficial é o serviço local em uso; este repositório mantém sua cópia de referência em `integracoes/OpenJarvis`, a integração MCP restrita em `integracoes/mcp-local` e o Habblaud em `integracoes/Habblaud`. Ollama, Obsidian e Graphify são componentes locais separados. A pasta `jarvis/` contém o núcleo experimental anterior e não é o servidor OpenJarvis em execução.
+
+A delegação ao Codex é manual: o usuário copia o prompt, envia e autoriza no aplicativo oficial. O MCP pode consultar em leitura a sessão associada; a resposta não comprova o resultado. A execução automática continua bloqueada. A disponibilidade pelo protocolo local não substitui a homologação pela interface e por uma sessão real.
+
+O núcleo antigo possui notas Markdown por escopo, índice local e invalidação de grafos ao corrigir notas. A recuperação do OpenJarvis instalado ainda não está ligada a essa memória com isolamento por projeto comprovado; não presumir que notas criadas no núcleo antigo sejam recuperadas no OpenJarvis. Consulte o backlog antes de ativar integrações ou alterar permissões.
+
+## Núcleo experimental anterior
+
 Base experimental independente para um assistente pessoal local no Windows. A V0.2 teve homologação física inicial relatada pelo usuário em 24/11/2026; a voz unificada e a automação V0.8 ainda precisam de teste físico. Ferramentas operam com permissões limitadas e confirmação para ações sensíveis.
 
 Execute `python -m jarvis` para experimentar por texto. Depois de instalar as dependências de voz, use `.venv\Scripts\python.exe -m unittest discover -s tests -v` para testar. A conversação livre requer Ollama local e o modelo `qwen2.5:3b`. O roteamento para Codex apenas informa que falta integração; não executa comandos.

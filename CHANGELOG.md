@@ -1,6 +1,8 @@
 # Histórico
 
 ## Não lançado
+- OpenJarvis: documentação distingue o serviço atual do núcleo antigo. Protocolo MCP local anuncia as duas ferramentas de delegação manual; cópia isolada do servidor gerou prompt, leu resultado fictício associado e manteve a execução bloqueada. Validação de sessão real pela interface permanece pendente.
+- Memória do núcleo antigo: contexto limitado e rotulado por origem, bloqueio de correção que duplicaria nota do mesmo escopo e categoria, e invalidação do grafo ao adicionar nota. A integração da recuperação por projeto ao OpenJarvis continua pendente.
 - V0.9.2: investigação de isolamento registra ausência de distribuição WSL2 de trabalho, Docker parado e limitações das alternativas; execução Codex continua desativada.
 - V0.9.1 parcial: falhas e dados incompletos do CLI tratados de forma conservadora, junções recusadas em worktrees e métricas da fila exibidas; execução Codex segue desativada após recusa do sandbox restrito.
 - V0.9 parcial: diagnóstico local sob demanda, registro rotativo de contagem de tokens, limite de recuperação do serviço de voz e bloqueio de junções na memória; comparação STT Vulkan e homologações físicas pendentes.
