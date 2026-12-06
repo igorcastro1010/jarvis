@@ -199,6 +199,21 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
         if (any(m.jarvis_project != project for m in request_body.messages[:-1])
                 or request_body.messages[-1].jarvis_project not in (None, project)):
             raise HTTPException(status_code=400, detail="Histórico não pertence ao projeto informado")
+        try:
+            from jarvis.scoped_memory_commands import execute_memory_command
+            answer = execute_memory_command(store, request_body.messages[-1].content,
+                                            project=None if project == "pessoal" else project)
+        except (ValueError, OSError):
+            raise HTTPException(status_code=400, detail="Não foi possível processar a memória neste contexto") from None
+        if answer is not None:
+            if request_body.stream:
+                async def memory_chunks():
+                    chunk = ChatCompletionChunk(id=f"chatcmpl-{uuid.uuid4().hex[:12]}", model=model,
+                        choices=[StreamChoice(delta=DeltaMessage(role="assistant", content=answer), finish_reason="stop")])
+                    yield f"data: {chunk.model_dump_json()}\n\n"
+                    yield "data: [DONE]\n\n"
+                return StreamingResponse(memory_chunks(), media_type="text/event-stream")
+            return ChatCompletionResponse(model=model, choices=[Choice(message=ChoiceMessage(content=answer))])
         if agent is not None:
             if getattr(agent, "_engine", None) is not engine:
                 raise HTTPException(status_code=409, detail="Motor do agente não corresponde ao servidor")

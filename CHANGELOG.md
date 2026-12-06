@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- A rota experimental reconhece comandos explícitos para registrar, consultar e corrigir memórias no escopo escolhido, inclusive via streaming, sem pedir ao modelo que execute a gravação.
 - O serviço de referência possui inicialização experimental, desligada por padrão, para resolver memória no cofre Obsidian já conectado; exige loopback e proteções habilitadas. Testada somente com cofres e modelos fictícios, sem ativação na instalação.
 - A rota experimental usa cópia por pedido do orquestrador e executor independente, preservando as verificações anteriores e limitando ferramentas por escopo. Foram testados chamadas fictícias e streaming; Graphify e outras ferramentas não homologadas continuam bloqueadas nesse modo.
 - Interface de referência: seletor experimental cria uma conversa nova por projeto e mantém o escopo no armazenamento da conversa; o envio identifica o histórico com esse escopo. A opção de compilação vem desligada e não foi implantada.

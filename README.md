@@ -8,6 +8,8 @@ A delegação ao Codex é manual: o usuário copia o prompt, envia e autoriza no
 
 O núcleo antigo possui notas Markdown por escopo, índice local e invalidação de grafos. A cópia de referência do OpenJarvis contém uma rota experimental opt-in de recuperação por projeto, testada com dados fictícios e desativada na instalação. Ela aceita o orquestrador com subconjunto restrito de ferramentas; o seletor de conversa também está desativado por padrão. Não presumir que notas criadas no núcleo antigo sejam recuperadas no OpenJarvis instalado. Consulte o backlog antes de ativar integrações ou alterar permissões.
 
+Na rota experimental, comandos explícitos incluem `lembre preferência: ...`, `lembre tarefa: ...`, `busque memória: ...` e `corrija memória ID para ...`. Eles operam no projeto da conversa, sem enviar a gravação ao modelo. Esses comandos ainda não estão ativos na instalação.
+
 ## Núcleo experimental anterior
 
 Base experimental independente para um assistente pessoal local no Windows. A V0.2 teve homologação física inicial relatada pelo usuário em 24/11/2026; a voz unificada e a automação V0.8 ainda precisam de teste físico. Ferramentas operam com permissões limitadas e confirmação para ações sensíveis.
