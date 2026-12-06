@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- A rota experimental reconhece o motor Ollama envolvido pelas proteções nativas, sem removê-las. Um teste com processos separados e dados fictícios verifica recuperação, isolamento e correção após reinicializar o aplicativo de teste; a instalação ativa continua inalterada.
 - Preparação da memória no OpenJarvis de referência: rota opt-in com escopo explícito e testes fictícios, sem fatos globais. A rota experimental recusa agente, ferramentas e histórico; não foi ativada na instalação nem substitui a homologação do fluxo completo.
 - OpenJarvis: documentação distingue o serviço atual do núcleo antigo. Protocolo MCP local anuncia as duas ferramentas de delegação manual; cópia isolada do servidor gerou prompt, leu resultado fictício associado e manteve a execução bloqueada. Validação de sessão real pela interface permanece pendente.
 - Memória do núcleo antigo: contexto limitado e rotulado por origem, bloqueio de correção que duplicaria nota do mesmo escopo e categoria, e invalidação do grafo ao adicionar nota. A integração da recuperação por projeto ao OpenJarvis continua pendente.

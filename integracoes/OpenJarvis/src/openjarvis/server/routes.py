@@ -178,8 +178,12 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
             raise HTTPException(status_code=503, detail="Memória por projeto indisponível")
         if config is None or not config.agent.context_from_memory:
             raise HTTPException(status_code=403, detail="Contexto de memória desativado")
-        if (agent is not None or request_body.tools or getattr(engine, "engine_id", None) != "ollama"
-                or getattr(engine, "_host", None) != "http://127.0.0.1:11434"):
+        from openjarvis.security.guardrails import GuardrailsEngine
+        backend = engine
+        if isinstance(backend, GuardrailsEngine):
+            backend = backend._engine
+        if (agent is not None or request_body.tools or getattr(backend, "engine_id", None) != "ollama"
+                or getattr(backend, "_host", None) != "http://127.0.0.1:11434"):
             raise HTTPException(status_code=409, detail="Contexto isolado exige Ollama local sem ferramentas")
         if len(request_body.messages) != 1 or request_body.messages[0].role != "user":
             raise HTTPException(status_code=400, detail="Contexto isolado exige uma única mensagem do usuário")

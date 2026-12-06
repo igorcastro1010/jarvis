@@ -1,6 +1,9 @@
 import sys
 import tempfile
 import unittest
+import json
+import os
+import subprocess
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -12,6 +15,56 @@ from jarvis.memory import MemoryStore
 
 
 class ScopedApiTests(unittest.TestCase):
+    def test_fictitious_memory_survives_app_process_restart(self):
+        source = Path(__file__).resolve().parents[1]
+        script = '''
+import sys
+import json
+from fastapi.testclient import TestClient
+from openjarvis.core.config import JarvisConfig
+from openjarvis.server.app import create_app
+from jarvis.memory import MemoryStore
+class Engine:
+    engine_id = 'ollama'
+    _host = 'http://127.0.0.1:11434'
+    def generate(self, messages, **kwargs):
+        return {'content': '|'.join(m.content for m in messages), 'usage': {}, 'model': 'fake', 'finish_reason': 'stop'}
+cfg = JarvisConfig()
+cfg.analytics.enabled = False
+cfg.traces.enabled = False
+cfg.agent.context_from_memory = True
+app = create_app(Engine(), 'fake', config=cfg, scoped_memory=MemoryStore(sys.argv[1]))
+response = TestClient(app).post('/v1/chat/completions', json={
+    'model': 'fake', 'jarvis_project': 'alfa',
+    'messages': [{'role': 'user', 'content': 'Qual a cor do lago fictício?'}]})
+print('RESULT=' + json.dumps({'status': response.status_code, 'body': response.json()}, ensure_ascii=False))
+'''
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / '.openjarvis').mkdir()
+            store = MemoryStore(root)
+            ident = store.remember('O lago fictício é azul', project='alfa')
+            store.remember('O lago fictício é verde', project='beta')
+            env = os.environ.copy()
+            env['USERPROFILE'] = root
+            env['PYTHONPATH'] = os.pathsep.join((str(source), str(source / 'integracoes' / 'OpenJarvis' / 'src')))
+            def run_and_query():
+                process = subprocess.run([sys.executable, '-X', 'utf8', '-c', script, root], env=env,
+                                         capture_output=True, text=True, encoding='utf-8', timeout=40,
+                                         creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                self.assertEqual(process.returncode, 0, process.stderr[-1000:])
+                output = next(line[7:] for line in process.stdout.splitlines() if line.startswith('RESULT='))
+                result = json.loads(output)
+                self.assertEqual(result['status'], 200, result['body'])
+                return result['body']['choices'][0]['message']['content']
+            first = run_and_query()
+            self.assertIn('azul', first)
+            self.assertNotIn('verde', first)
+            store.correct(ident, 'O lago fictício é amarelo', project='alfa')
+            second = run_and_query()
+            self.assertIn('amarelo', second)
+            self.assertNotIn('azul', second)
+            self.assertNotIn('verde', second)
+
     def test_unscoped_requests_preserve_native_memory_behavior(self):
         from openjarvis.memory.store import Fact
         engine = MagicMock()
