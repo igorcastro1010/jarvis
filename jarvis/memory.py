@@ -95,6 +95,7 @@ class MemoryStore:
         ident = uuid.uuid4().hex[:12]
         meta = {'id': ident, 'scope': scope, 'category': category, 'origin': origin[:100],
                 'date': datetime.now(timezone.utc).isoformat()}
+        self.invalidate_graph(project)
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f'{ident}.md').write_text('---\n' + json.dumps(meta, ensure_ascii=False) + '\n---\n' + content + '\n', encoding='utf-8')
         return ident
@@ -134,6 +135,12 @@ class MemoryStore:
     def correct(self, ident, content, project=None):
         if not content.strip() or len(content) > 4000 or SECRET.search(content): raise ValueError('Conteúdo inválido ou confidencial')
         path = self._find(ident, project)
+        with self.connect() as conn:
+            rows = conn.execute('SELECT id, content FROM notes WHERE scope=? AND category=?',
+                                (scope_name(project), path.parent.name))
+            if any(other != ident and text.casefold().strip() == content.casefold().strip()
+                   for other, text in rows):
+                raise ValueError('Já existe uma memória igual neste contexto e categoria')
         self.invalidate_graph(project)
         header, _ = path.read_text(encoding='utf8').split('\n---\n', 1)
         old = path.read_text(encoding='utf8')

@@ -30,6 +30,13 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(self.store.search('reunião', project='alpha'), [])
         self.assertTrue(list((self.root / 'Arquivo').rglob('*.md')))
 
+    def test_correction_cannot_duplicate_an_existing_note(self):
+        first = self.store.remember('O uniforme é azul', project='alpha')
+        second = self.store.remember('O uniforme é verde', project='alpha')
+        with self.assertRaises(ValueError):
+            self.store.correct(second, 'O uniforme é azul', project='alpha')
+        self.assertEqual(len(self.store.search('uniforme', project='alpha')), 2)
+
     def test_rejects_credentials_and_path_traversal(self):
         with self.assertRaises(ValueError): self.store.remember('minha senha é 123456')
         with self.assertRaises(ValueError): self.store.remember('abc', project='../outro')
@@ -58,3 +65,11 @@ class MemoryTests(unittest.TestCase):
         self.store.forget(ident, project='alpha')
         self.assertFalse(graph.exists())
         self.assertTrue(list((self.root / '.jarvis-grafos-invalidados').rglob('graph.json')))
+
+    def test_new_note_invalidates_only_its_project_graph(self):
+        graphs = self.root / '.jarvis-grafos'
+        for scope in ('projeto-alpha', 'projeto-beta'):
+            (graphs / scope / 'graphify-out').mkdir(parents=True)
+        self.store.remember('Tarefa fictícia nova', project='alpha')
+        self.assertFalse((graphs / 'projeto-alpha').exists())
+        self.assertTrue((graphs / 'projeto-beta').exists())
