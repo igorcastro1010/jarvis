@@ -188,7 +188,7 @@ interface AppState {
   // Actions: conversations
   loadConversations: () => void;
   importOverlayConversation: () => Promise<void>;
-  createConversation: (model?: string) => string;
+  createConversation: (model?: string, jarvisProject?: string) => string;
   selectConversation: (id: string) => void;
   deleteConversation: (id: string) => void;
   loadMessages: (conversationId: string | null) => void;
@@ -350,7 +350,7 @@ export const useAppStore = create<AppState>((set, get) => {
       }
     },
 
-    createConversation: (model?: string) => {
+    createConversation: (model?: string, jarvisProject?: string) => {
       const store = loadConversations();
       const conv: Conversation = {
         id: generateId(),
@@ -358,6 +358,7 @@ export const useAppStore = create<AppState>((set, get) => {
         createdAt: Date.now(),
         updatedAt: Date.now(),
         model: model || get().selectedModel || 'default',
+        ...(jarvisProject ? { jarvisProject } : {}),
         messages: [],
       };
       store.conversations[conv.id] = conv;

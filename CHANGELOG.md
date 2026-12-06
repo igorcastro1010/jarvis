@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Interface de referência: seletor experimental cria uma conversa nova por projeto e mantém o escopo no armazenamento da conversa; o envio identifica o histórico com esse escopo. A opção de compilação vem desligada e não foi implantada.
 - O modo experimental aceita histórico com escopo declarado por mensagem e rejeita mensagens de outros escopos e modelos identificados como nuvem. A declaração é fornecida pelo cliente e não constitui autenticação; a interface ainda precisa vincular cada conversa ao projeto.
 - A rota experimental reconhece o motor Ollama envolvido pelas proteções nativas, sem removê-las. Um teste com processos separados e dados fictícios verifica recuperação, isolamento e correção após reinicializar o aplicativo de teste; a instalação ativa continua inalterada.
 - Preparação da memória no OpenJarvis de referência: rota opt-in com escopo explícito e testes fictícios, sem fatos globais. A rota experimental recusa agente, ferramentas e histórico; não foi ativada na instalação nem substitui a homologação do fluxo completo.

@@ -4,7 +4,8 @@ import { timeZoneHeaders } from './timezone';
 
 export interface ChatRequest {
   model: string;
-  messages: Array<{ role: string; content: string }>;
+  messages: Array<{ role: string; content: string; jarvis_project?: string }>;
+  jarvis_project?: string;
   stream: true;
   temperature?: number;
   max_tokens?: number;

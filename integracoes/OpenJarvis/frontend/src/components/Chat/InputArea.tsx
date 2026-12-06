@@ -9,6 +9,7 @@ import { useTtsStore } from '../../lib/tts';
 import { stripThinkTags } from '../../lib/message-text';
 import { listConnectors, getSyncStatus } from '../../lib/connectors-api';
 import { serializeToolCallArguments } from '../../lib/tool-call';
+import { projectChatMessages } from '../../lib/project-chat';
 import {
   engineFromCompletionChunk,
   resolveChatEngine,
@@ -84,6 +85,7 @@ function useResearchCorpusSync(enabled: boolean): {
 
 export function InputArea() {
   const [input, setInput] = useState('');
+  const [projectInput, setProjectInput] = useState('');
   const [voiceStatus, setVoiceStatus] = useState('');
   const voiceAbort = useRef<AbortController | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -94,6 +96,7 @@ export function InputArea() {
   const selectedModel = useAppStore((s) => s.selectedModel);
   const streamState = useAppStore((s) => s.streamState);
   const messages = useAppStore((s) => s.messages);
+  const activeProject = useAppStore((s) => s.conversations.find((conversation) => conversation.id === s.activeId)?.jarvisProject);
   const speechEnabled = useAppStore((s) => s.settings.speechEnabled);
   const maxTokens = useAppStore((s) => s.settings.maxTokens);
   const temperature = useAppStore((s) => s.settings.temperature);
@@ -107,6 +110,9 @@ export function InputArea() {
   const setDeepResearch = useAppStore((s) => s.setDeepResearch);
   const corpusSync = useResearchCorpusSync(deepResearch);
   const isCurrentChatStreaming = streamState.isStreaming && streamState.conversationId === activeId;
+  useEffect(() => {
+    if (activeProject && deepResearch) setDeepResearch(false);
+  }, [activeProject, deepResearch, setDeepResearch]);
 
   const {
     state: speechState,
@@ -178,6 +184,7 @@ export function InputArea() {
 
   const sendMessage = useCallback(async (voiceText?: string) => {
     const content = (voiceText ?? input).trim();
+    if (activeProject && deepResearch) return;
     if (!content || streamState.isStreaming) return;
     if (!selectedModel) {
       toast.error('Pick a model first (⌘K)');
@@ -201,10 +208,11 @@ export function InputArea() {
 
     // Build API messages before adding assistant placeholder
     const currentMessages = useAppStore.getState().messages;
-    const apiMessages = currentMessages.map((m) => ({
+    const project = useAppStore.getState().conversations.find((conversation) => conversation.id === convId)?.jarvisProject;
+    const apiMessages = projectChatMessages(currentMessages.map((m) => ({
       role: m.role,
       content: m.content,
-    }));
+    })), project);
 
     const assistantMsg: ChatMessage = {
       id: generateId(),
@@ -382,7 +390,8 @@ export function InputArea() {
         }
       } else {
       for await (const sseEvent of streamChat(
-        { model: selectedModel, messages: apiMessages, stream: true, temperature, max_tokens: maxTokens },
+        { model: selectedModel, messages: apiMessages, stream: true, temperature, max_tokens: maxTokens,
+          ...(project ? { jarvis_project: project } : {}) },
         controller.signal,
       )) {
         const eventName = sseEvent.event;
@@ -559,6 +568,7 @@ export function InputArea() {
     deepResearch,
     temperature,
     maxTokens,
+    activeProject,
   ]);
 
   const sendMessageRef = useRef(sendMessage);
@@ -625,6 +635,18 @@ export function InputArea() {
 
   return (
     <div className="px-4 pb-4 pt-2" style={{ maxWidth: 'var(--chat-max-width)', margin: '0 auto', width: '100%' }}>
+      {import.meta.env.VITE_JARVIS_SCOPED_MEMORY === 'true' && (
+        <div className="mb-2 flex items-center gap-2">
+          <label htmlFor="jarvis-project" className="text-xs">Projeto da nova conversa</label>
+          <input id="jarvis-project" value={projectInput} onChange={(event) => setProjectInput(event.target.value)}
+            placeholder="pessoal ou nome do projeto" maxLength={80} disabled={streamState.isStreaming}
+            className="rounded border px-2 py-1 text-xs" />
+          <button type="button" disabled={streamState.isStreaming || !/^[\p{L}\p{N}_ -]{1,80}$/u.test(projectInput.trim())}
+            onClick={() => { setDeepResearch(false); createConversation(selectedModel, projectInput.trim()); setProjectInput(''); }}
+            className="rounded border px-2 py-1 text-xs disabled:opacity-40">Nova conversa</button>
+          {activeProject && <span className="text-xs">Projeto: {activeProject}</span>}
+        </div>
+      )}
       <div className="mb-2 flex flex-col gap-1">
         <div className="flex items-center gap-2">
           <button type="button" onClick={voiceStatus ? stopVoice : startVoice}
@@ -636,7 +658,7 @@ export function InputArea() {
           <button
             type="button"
             onClick={() => setDeepResearch(!deepResearch)}
-            disabled={streamState.isStreaming}
+            disabled={streamState.isStreaming || !!activeProject}
             aria-pressed={deepResearch}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50"
             style={{
