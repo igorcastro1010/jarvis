@@ -100,8 +100,15 @@ def _update_graph(store, project, output_root, executable):
     env['OLLAMA_API_KEY'] = 'local'
     cmd = [str(executable), 'extract', str(source), '--backend', 'ollama', '--model', 'qwen2.5:3b',
            '--max-concurrency', '1', '--api-timeout', '120', '--no-cluster', '--out', str(output)]
-    result = subprocess.run(cmd, env=env, capture_output=True, timeout=600, check=False)
-    if result.returncode: raise RuntimeError('Graphify falhou; verifique instalação e Ollama local.')
+    try:
+        result = subprocess.run(cmd, env=env, capture_output=True, timeout=600, check=False)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError('Graphify excedeu o tempo de extração.') from None
+    if result.returncode:
+        stderr = result.stderr or b''
+        if b"'openai' package is required" in stderr.lower():
+            raise RuntimeError("Graphify não conseguiu importar o cliente Python 'openai' no próprio ambiente.")
+        raise RuntimeError('Graphify falhou; verifique instalação e Ollama local.')
     graph = graph_folder / 'graph.json'
     if (graph.is_file() and not linked(graph) and graph.stat().st_nlink == 1
             and graph_source_fingerprint(store, project) == original_fingerprint):

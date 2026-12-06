@@ -8,9 +8,30 @@ from jarvis.memory import MemoryStore
 from jarvis.graph_memory import update_graph
 from jarvis.openjarvis_memory import scoped_context
 import json
+import subprocess
 
 
 class GraphTests(unittest.TestCase):
+    def test_extraction_reports_missing_ollama_client_without_leaking_stderr(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); store = MemoryStore(root / 'vault')
+            store.remember('Projeto fictício', project='alpha')
+            class Result:
+                returncode = 1
+                stderr = b"the 'openai' package is required for this backend but is not installed. PRIVATE-DATA"
+            with patch('jarvis.graph_memory.subprocess.run', return_value=Result()):
+                with self.assertRaisesRegex(RuntimeError, "importar.*openai") as error:
+                    update_graph(store, 'alpha', store.root / '.jarvis-grafos', root / 'fake.exe')
+            self.assertNotIn('PRIVATE-DATA', str(error.exception))
+
+    def test_extraction_timeout_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); store = MemoryStore(root / 'vault')
+            store.remember('Projeto fictício', project='alpha')
+            with patch('jarvis.graph_memory.subprocess.run', side_effect=subprocess.TimeoutExpired('fake', 600)):
+                with self.assertRaisesRegex(RuntimeError, 'tempo'):
+                    update_graph(store, 'alpha', store.root / '.jarvis-grafos', root / 'fake.exe')
+
     def test_generated_graph_gets_marker_only_if_notes_did_not_change(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); store = MemoryStore(root / 'vault')

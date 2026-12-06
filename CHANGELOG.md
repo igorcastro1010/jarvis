@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- O MCP Graphify instalado respondeu a consulta em grafo fictício. A extração local permanece bloqueada pela ausência do cliente Python no ambiente Graphify; o diagnóstico da aplicação diferencia essa falha e timeout sem expor o log bruto.
 - Recuperação experimental usa relações do Graphify para buscar notas existentes no mesmo escopo, marcando relações como não confirmadas. Uma impressão das notas desativa a expansão se o grafo estiver ausente ou desatualizado; testes usaram grafos fictícios.
 - Memória e extração Graphify cooperantes usam bloqueio local entre processos para evitar duplicatas concorrentes e invalidar o grafo depois de novas gravações. Edições externas que não usam o bloqueio continuam fora dessa garantia.
 - A rota experimental reconhece comandos explícitos para registrar, consultar e corrigir memórias no escopo escolhido, inclusive via streaming, sem pedir ao modelo que execute a gravação.
