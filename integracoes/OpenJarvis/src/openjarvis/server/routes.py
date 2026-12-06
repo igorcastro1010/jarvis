@@ -170,15 +170,42 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
     # Inject memory context into messages before dispatching
     config = getattr(request.app.state, "config", None)
     memory_backend = getattr(request.app.state, "memory_backend", None)
+    memory_service = getattr(request.app.state, "memory_service", None)
+    scoped = request_body.jarvis_project is not None
+    if scoped:
+        store = getattr(request.app.state, "scoped_memory", None)
+        if store is None:
+            raise HTTPException(status_code=503, detail="Memória por projeto indisponível")
+        if config is None or not config.agent.context_from_memory:
+            raise HTTPException(status_code=403, detail="Contexto de memória desativado")
+        if (agent is not None or request_body.tools or getattr(engine, "engine_id", None) != "ollama"
+                or getattr(engine, "_host", None) != "http://127.0.0.1:11434"):
+            raise HTTPException(status_code=409, detail="Contexto isolado exige Ollama local sem ferramentas")
+        if len(request_body.messages) != 1 or request_body.messages[0].role != "user":
+            raise HTTPException(status_code=400, detail="Contexto isolado exige uma única mensagem do usuário")
+        project = request_body.jarvis_project.strip()
+        if not project:
+            raise HTTPException(status_code=400, detail="Projeto inválido")
+        try:
+            from jarvis.openjarvis_memory import scoped_context
+            from openjarvis.server.models import ChatMessage
+
+            context = scoped_context(store, request_body.messages[0].content,
+                                     project=None if project == "pessoal" else project)
+            if context:
+                request_body.messages.insert(0, ChatMessage(role="user", content=context))
+        except (ValueError, OSError):
+            raise HTTPException(status_code=503, detail="Memória por projeto indisponível") from None
+        memory_service = None
     if (
-        config is not None
+        not scoped
+        and config is not None
         and config.agent.context_from_memory
         and request_body.messages
     ):
         try:
             from openjarvis.tools.storage.context import ContextConfig, inject_context
 
-            memory_service = getattr(request.app.state, "memory_service", None)
             facts = memory_service.list_facts() if memory_service is not None else []
 
             # Extract query from the last user message
@@ -295,7 +322,7 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
                 complexity_info,
                 app_config=config,
                 bus=getattr(request.app.state, "bus", None),
-                memory_service=getattr(request.app.state, "memory_service", None),
+                memory_service=memory_service,
             )
         if use_server_agent:
             return await _handle_agent_stream(
@@ -305,7 +332,7 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
                 complexity_info,
                 trace_store=getattr(request.app.state, "trace_store", None),
                 bus=getattr(request.app.state, "bus", None),
-                memory_service=getattr(request.app.state, "memory_service", None),
+                memory_service=memory_service,
             )
         return await _handle_stream(
             engine,
@@ -315,7 +342,7 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
             trace_store=getattr(request.app.state, "trace_store", None),
             app_config=config,
             bus=getattr(request.app.state, "bus", None),
-            memory_service=getattr(request.app.state, "memory_service", None),
+            memory_service=memory_service,
         )
 
     # Non-streaming: use agent if available, otherwise direct engine call.
@@ -362,7 +389,7 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
 
     # Hand the completed exchange to the background memory service.
     _remember_exchange(
-        getattr(request.app.state, "memory_service", None),
+        memory_service,
         query_text_for_complexity,
         response,
         bus=getattr(request.app.state, "bus", None),

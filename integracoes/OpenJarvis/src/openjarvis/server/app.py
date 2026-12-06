@@ -169,6 +169,7 @@ def create_app(
     memory_backend=None,
     own_memory_backend: bool = False,
     memory_service=None,
+    scoped_memory=None,
     speech_backend=None,
     agent_manager=None,
     agent_scheduler=None,
@@ -296,6 +297,7 @@ def create_app(
     app.state.memory_backend = memory_backend
     app.state._owns_memory_backend = bool(own_memory_backend)
     app.state.memory_service = memory_service
+    app.state.scoped_memory = scoped_memory
     app.state.speech_backend = speech_backend
     app.state.agent_manager = agent_manager
     app.state.agent_scheduler = agent_scheduler
