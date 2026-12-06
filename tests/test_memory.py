@@ -1,5 +1,9 @@
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+import subprocess
+import sys
 from pathlib import Path
 from jarvis.memory import MemoryStore
 
@@ -20,6 +24,39 @@ class MemoryTests(unittest.TestCase):
         self.assertIn('azul', fresh.search('aplicativo', project='alpha')[0]['content'])
         self.assertNotIn('verde', str(fresh.search('aplicativo', project='alpha')))
         self.assertEqual(fresh.search('aplicativo'), [])
+
+    def test_simultaneous_duplicate_writes_return_one_note(self):
+        barrier = Barrier(8)
+        def write(_):
+            store = MemoryStore(self.root)
+            barrier.wait(timeout=10)
+            return store.remember('O cartão fictício é azul', project='alpha')
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            ids = list(pool.map(write, range(8)))
+        self.assertEqual(len(set(ids)), 1)
+        self.assertEqual(len(self.store.search('cartão', project='alpha')), 1)
+
+    def test_duplicate_writes_from_separate_processes(self):
+        script = ('import sys; from jarvis.memory import MemoryStore; '
+                  'store=MemoryStore(sys.argv[1]); input(); '
+                  "print(store.remember('Nota fictícia concorrente', project='alpha'))")
+        processes = [subprocess.Popen([sys.executable, '-X', 'utf8', '-c', script, str(self.root)],
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                     text=True, encoding='utf-8', creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                     for _ in range(4)]
+        try:
+            for process in processes:
+                process.stdin.write('iniciar\n'); process.stdin.flush()
+            outputs = [process.communicate(timeout=25) for process in processes]
+            for process, (_, error) in zip(processes, outputs):
+                self.assertEqual(process.returncode, 0, error)
+            self.assertEqual(len({out.strip() for out, _ in outputs}), 1)
+            self.assertEqual(len(self.store.search('concorrente', project='alpha')), 1)
+        finally:
+            for process in processes:
+                if process.poll() is None:
+                    process.terminate()
+                    process.wait(timeout=10)
 
     def test_correction_and_reversible_forget(self):
         entry = self.store.remember('A reunião é terça', project='alpha')

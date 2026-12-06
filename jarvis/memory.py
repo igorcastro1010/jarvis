@@ -7,6 +7,7 @@ import unicodedata
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from functools import wraps
 from pathlib import Path
 from urllib.parse import quote
 
@@ -36,6 +37,14 @@ def scope_name(project):
     return 'projeto-' + quote(project.strip().casefold(), safe='')
 
 
+def serialized(method):
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with self.operation_lock():
+            return method(self, *args, **kwargs)
+    return wrapped
+
+
 class MemoryStore:
     def __init__(self, root):
         self.root = Path(root).resolve()
@@ -51,6 +60,20 @@ class MemoryStore:
         try:
             with conn:
                 yield conn
+        finally:
+            conn.close()
+
+    @contextmanager
+    def operation_lock(self):
+        """Serialize processos cooperantes enquanto notas e índice são alterados."""
+        path = self.root / '.jarvis-operacoes.sqlite3'
+        if linked(path) or (path.exists() and path.stat().st_nlink != 1):
+            raise ValueError('Arquivo de bloqueio inválido')
+        conn = sqlite3.connect(path, timeout=30)
+        try:
+            conn.execute('BEGIN IMMEDIATE')
+            yield
+            conn.commit()
         finally:
             conn.close()
 
@@ -83,6 +106,7 @@ class MemoryStore:
                     conn.execute('DELETE FROM notes WHERE path=?', (name,))
             for removed in set(prior) - seen: conn.execute('DELETE FROM notes WHERE path=?', (removed,))
 
+    @serialized
     def remember(self, content, project=None, category='pessoal', origin='usuario'):
         content = content.strip()
         if not content or len(content) > 4000 or SECRET.search(content) or SECRET.search(origin):
@@ -100,6 +124,7 @@ class MemoryStore:
         (folder / f'{ident}.md').write_text('---\n' + json.dumps(meta, ensure_ascii=False) + '\n---\n' + content + '\n', encoding='utf-8')
         return ident
 
+    @serialized
     def search(self, query, project=None, limit=4):
         scope = scope_name(project); terms = tokens(query)
         if not terms: return []
@@ -124,6 +149,7 @@ class MemoryStore:
         if linked(self.notes) or linked(path) or linked(path.parent) or linked(path.parent.parent): raise ValueError('Link não permitido')
         return path
 
+    @serialized
     def forget(self, ident, project=None):
         path = self._find(ident, project)
         self.invalidate_graph(project)
@@ -132,6 +158,7 @@ class MemoryStore:
         path.replace(archive / f'{ident}-{uuid.uuid4().hex[:8]}.md')
         self._sync()
 
+    @serialized
     def correct(self, ident, content, project=None):
         if not content.strip() or len(content) > 4000 or SECRET.search(content): raise ValueError('Conteúdo inválido ou confidencial')
         path = self._find(ident, project)

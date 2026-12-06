@@ -7,6 +7,11 @@ from .memory import SECRET, default_store, scope_name
 
 
 def update_graph(store, project, output_root, executable):
+    with store.operation_lock():
+        return _update_graph(store, project, output_root, executable)
+
+
+def _update_graph(store, project, output_root, executable):
     scope = scope_name(project)
     source = store.notes / scope
     if not source.is_dir() or source.is_symlink(): raise ValueError('Não há memórias nesse contexto.')

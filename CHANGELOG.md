@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Memória e extração Graphify cooperantes usam bloqueio local entre processos para evitar duplicatas concorrentes e invalidar o grafo depois de novas gravações. Edições externas que não usam o bloqueio continuam fora dessa garantia.
 - A rota experimental reconhece comandos explícitos para registrar, consultar e corrigir memórias no escopo escolhido, inclusive via streaming, sem pedir ao modelo que execute a gravação.
 - O serviço de referência possui inicialização experimental, desligada por padrão, para resolver memória no cofre Obsidian já conectado; exige loopback e proteções habilitadas. Testada somente com cofres e modelos fictícios, sem ativação na instalação.
 - A rota experimental usa cópia por pedido do orquestrador e executor independente, preservando as verificações anteriores e limitando ferramentas por escopo. Foram testados chamadas fictícias e streaming; Graphify e outras ferramentas não homologadas continuam bloqueadas nesse modo.
