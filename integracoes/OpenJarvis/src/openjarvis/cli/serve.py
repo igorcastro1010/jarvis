@@ -29,6 +29,20 @@ logger = logging.getLogger(__name__)
 _DEFAULT_TOOLS = frozenset({"think", "calculator", "web_search"})
 
 
+def _build_scoped_memory(enabled: bool):
+    """Opt-in experimental: use somente o conector Obsidian já conectado."""
+    if not enabled:
+        return None
+    from jarvis.obsidian_memory import ConnectedObsidianMemory
+
+    return ConnectedObsidianMemory()
+
+
+def _validate_scoped_memory_startup(enabled: bool, host: str, security_enabled: bool):
+    if enabled and (host not in ('127.0.0.1', '::1') or not security_enabled):
+        raise ValueError('Memória experimental exige loopback e proteções habilitadas')
+
+
 def _resolve_server_cors_origins(configured: object) -> list[str]:
     """Resolve server CORS origins with environment taking precedence."""
     raw = os.environ.get("OPENJARVIS_CORS_ORIGINS", "").strip()
@@ -204,6 +218,8 @@ def _resolve_server_model(
     default=None,
     help="Agent for chat requests (simple, orchestrator, react, openhands).",
 )
+@click.option("--experimental-scoped-memory", is_flag=True, default=False,
+              help="Experimental: use o cofre Obsidian já conectado para memória por projeto.")
 @click.pass_context
 def serve(
     ctx: click.Context,
@@ -212,6 +228,7 @@ def serve(
     engine_key: str | None,
     model_name: str | None,
     agent_name: str | None,
+    experimental_scoped_memory: bool,
 ) -> None:
     """Start the OpenAI-compatible API server."""
     print_banner(quiet=(ctx.obj or {}).get("quiet", False))
@@ -239,6 +256,10 @@ def serve(
     # Resolve host/port from CLI args or config
     bind_host = host or config.server.host
     bind_port = port if port is not None else config.server.port
+    try:
+        _validate_scoped_memory_startup(experimental_scoped_memory, bind_host, config.security.enabled)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from None
 
     # Set up engine
     register_builtin_models()
@@ -789,6 +810,7 @@ def serve(
         memory_backend=memory_backend,
         own_memory_backend=memory_backend is not None,
         memory_service=memory_service,
+        scoped_memory=_build_scoped_memory(experimental_scoped_memory),
         speech_backend=speech_backend,
         agent_manager=agent_manager,
         agent_scheduler=agent_scheduler,
