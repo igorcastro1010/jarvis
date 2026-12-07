@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- O serviço oficial foi iniciado novamente, reconectou o cofre pelo caminho configurado e anunciou as duas ferramentas manuais. A compilação da extensão nativa baixou as dependências Rust, mas encontrou o vinculador Microsoft C++ ausente; a instalação do pré-requisito aguarda confirmação do Windows.
 - A interface oficial foi aberta; suas configurações informaram memória nativa indisponível por ausência de `openjarvis_rust`. A resolução Rust offline também encontrou `once_cell` ausente no cache. Nenhuma extensão foi instalada no serviço.
 - Extração Graphify com Ollama e recuperação de relações foram validadas com notas fictícias em ambiente temporário isolado; a instalação existente não foi alterada. As rotas experimentais recusam proxy sem exceção de loopback e a extração remove variáveis com nomes reconhecidos de credenciais.
 - O MCP Graphify instalado respondeu a consulta em grafo fictício. A extração local permanece bloqueada pela ausência do cliente Python no ambiente Graphify; o diagnóstico da aplicação diferencia essa falha e timeout sem expor o log bruto.
