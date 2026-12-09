@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- O pacote experimental foi validado em cópia isolada com Obsidian fictício e Ollama: memórias de dois projetos persistiram após reinício e foram recuperadas nos respectivos escopos. A integração autorizada ao serviço foi rejeitada pela política do ambiente antes de modificar a instalação.
 - A interface experimental com seletor de projeto compilou em cópia temporária; os testes de vínculo e persistência de escopo passaram. A inspeção visual não ocorreu porque o navegador recusou a conexão por política de rede do aplicativo.
 - O escopo pessoal experimental aceita “Pessoal” e “pessoal” como a mesma memória, evitando gravar acidentalmente em um projeto separado pela diferença de maiúsculas.
 - A memória experimental ignora notas com múltiplos links físicos, remove entradas derivadas obsoletas e recusa índice SQLite vinculado; testes usaram arquivos fictícios. Isso não constitui isolamento do sistema operacional nem elimina corridas com edições externas.
