@@ -15,6 +15,25 @@ from jarvis.memory import MemoryStore
 
 
 class ScopedApiTests(unittest.TestCase):
+    def test_scoped_context_guides_uncertainty_when_nothing_was_found(self):
+        with tempfile.TemporaryDirectory() as root:
+            engine = MagicMock()
+            engine.engine_id = 'ollama'
+            engine._host = 'http://127.0.0.1:11434'
+            engine.generate.return_value = {'content': 'Não sei', 'usage': {}, 'model': 'teste', 'finish_reason': 'stop'}
+            cfg = JarvisConfig()
+            cfg.security.enabled = False
+            cfg.analytics.enabled = False
+            cfg.traces.enabled = False
+            cfg.agent.context_from_memory = True
+            response = TestClient(create_app(engine, 'teste', config=cfg, scoped_memory=MemoryStore(root))).post(
+                '/v1/chat/completions', json={'model': 'teste', 'jarvis_project': 'alfa',
+                'messages': [{'role': 'user', 'content': 'Qual a cor do projeto?'}]})
+            self.assertEqual(response.status_code, 200, response.text)
+            sent = str(engine.generate.call_args.args[0]).lower()
+            self.assertIn('não sabe', sent)
+            self.assertIn('inferência', sent)
+
     def test_followup_recalls_same_project_without_other_project_context(self):
         with tempfile.TemporaryDirectory() as root:
             store = MemoryStore(root)
