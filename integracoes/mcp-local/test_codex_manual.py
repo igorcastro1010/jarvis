@@ -101,6 +101,32 @@ class SemiautoTests(unittest.TestCase):
         self.assertTrue(result.success)
         self.assertEqual(json.loads(result.content)['resposta'],'Resultado fictício')
 
+    def test_mcp_protocol_manual_prompt_and_matching_result(self):
+        from openjarvis.mcp.protocol import MCPRequest
+        from openjarvis.mcp.server import MCPServer
+        selected = [t for t in server.tools if t.spec.name in ('local_codex_prompt', 'local_codex_resultado')]
+        mcp = MCPServer(tools=selected)
+        def request(method, params, number):
+            message = json.dumps({'jsonrpc': '2.0', 'id': number, 'method': method, 'params': params})
+            return json.loads(mcp.handle(MCPRequest.from_json(message)).to_json())
+        listed = request('tools/list', {}, 1)
+        self.assertEqual({t['name'] for t in listed['result']['tools']},
+                         {'local_codex_prompt', 'local_codex_resultado'})
+        with patch('subprocess.Popen', side_effect=AssertionError('não iniciar processo')):
+            result = request('tools/call', {'name': 'local_codex_prompt',
+                             'arguments': {'id': self.task['id']}}, 2)['result']
+            self.assertFalse(result['isError'])
+            prompt = json.loads(result['content'][0]['text'])['prompt']
+            self.write_rollout(prompt)
+            with patch('codex_manual.SESSIONS', self.sessions), patch('codex_manual.ARCHIVED', Path(self.tmp.name)/'none'):
+                result = request('tools/call', {'name': 'local_codex_resultado',
+                                 'arguments': {'id': self.task['id'], 'sessao': self.sid}}, 3)['result']
+            self.assertFalse(result['isError'])
+            payload = json.loads(result['content'][0]['text'])
+            self.assertEqual(payload['resposta'], 'Resultado fictício')
+            self.assertFalse(payload['verificado'])
+            self.assertEqual(self.queue.get(self.task['id'])['estado'], 'aguardando_aprovacao')
+
     def test_task_changed_during_session_read_fails_closed(self):
         import codex_manual
         prompt=server.run('local_codex_prompt',{'id':self.task['id']})['prompt']; self.write_rollout(prompt)

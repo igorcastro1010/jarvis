@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- A delegação manual foi validada por mensagens JSON-RPC MCP com fila e sessão fictícias: prompt, resultado associado e ausência de execução; uma sessão real continua pendente.
 - No modo experimental por projeto, a conversa recebe orientação para distinguir informações relatadas de inferências e admitir dados desconhecidos. Em teste fictício com memória vazia, o modelo local respondeu que não sabia; isso não garante ausência de erros em outras conversas.
 - Retomadas como “E a cor dele?” foram testadas com Ollama local em duas conversas fictícias de projetos separados: o contexto enviado e as respostas corresponderam a cada projeto. O aplicativo e os arquivos de teste foram isolados do serviço.
 - A memória experimental usa a última pergunta do usuário para buscar contexto em retomadas curtas em português, mantendo o escopo validado e sem usar texto do assistente como fonte da consulta. Os testes fictícios de delegação manual passaram sem executar o Codex.
