@@ -1,4 +1,5 @@
 import tempfile
+import os
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
@@ -15,6 +16,25 @@ class MemoryTests(unittest.TestCase):
         self.store = MemoryStore(self.root)
 
     def tearDown(self): self.tmp.cleanup()
+
+    def test_hardlinked_note_is_not_indexed_or_reused_from_cache(self):
+        ident = self.store.remember('calendario ficcional azul', project='alpha')
+        self.assertEqual(len(self.store.search('calendario', project='alpha')), 1)
+        note = next((self.root / 'Memoria Jarvis').rglob(f'{ident}.md'))
+        os.link(note, self.root / 'copia-ficticia.md')
+        self.assertEqual(self.store.search('calendario', project='alpha'), [])
+        with self.assertRaises(ValueError):
+            self.store.correct(ident, 'calendario ficcional verde', project='alpha')
+
+    def test_index_database_cannot_be_a_hardlink(self):
+        external = self.root / 'outro-indice.sqlite3'
+        external.write_bytes(b'fixture')
+        root = self.root / 'outro-cofre'
+        root.mkdir()
+        os.link(external, root / '.jarvis-indice.sqlite3')
+        with self.assertRaises(ValueError):
+            MemoryStore(root)
+        self.assertEqual(external.read_bytes(), b'fixture')
 
     def test_equal_relevance_prefers_user_origin_then_recent_memory(self):
         from unittest.mock import patch

@@ -56,6 +56,8 @@ class MemoryStore:
 
     @contextmanager
     def connect(self):
+        if linked(self.db) or (self.db.exists() and self.db.stat().st_nlink != 1):
+            raise ValueError('Arquivo de índice inválido')
         conn = sqlite3.connect(self.db, timeout=10)
         try:
             with conn:
@@ -95,8 +97,12 @@ class MemoryStore:
             seen = set()
             for path in self.notes.glob('*/*/*.md'):
                 if linked(path) or linked(path.parent) or linked(path.parent.parent): continue
+                try:
+                    stat = path.stat()
+                except OSError:
+                    continue
+                if stat.st_nlink != 1: continue
                 name = str(path.relative_to(self.notes)); seen.add(name)
-                stat = path.stat()
                 if prior.get(name) == (stat.st_mtime_ns, stat.st_size): continue
                 try:
                     raw = path.read_text(encoding='utf-8')
@@ -153,7 +159,8 @@ class MemoryStore:
             row = conn.execute('SELECT path FROM notes WHERE id=? AND scope=?', (ident, scope)).fetchone()
         if not row: raise ValueError('Memória não encontrada neste contexto')
         path = self.notes / row[0]
-        if linked(self.notes) or linked(path) or linked(path.parent) or linked(path.parent.parent): raise ValueError('Link não permitido')
+        if linked(self.notes) or linked(path) or linked(path.parent) or linked(path.parent.parent) or path.stat().st_nlink != 1:
+            raise ValueError('Link não permitido')
         return path
 
     @serialized

@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- A memória experimental ignora notas com múltiplos links físicos, remove entradas derivadas obsoletas e recusa índice SQLite vinculado; testes usaram arquivos fictícios. Isso não constitui isolamento do sistema operacional nem elimina corridas com edições externas.
 - Após autorização, a extensão nativa corrigida foi instalada no serviço e a versão anterior preservada em backup local. Banco fictício validou deduplicação de gravações diretas, correção e persistência entre processos; após reinício a API, o Obsidian e o catálogo MCP responderam.
 - A delegação manual foi validada por mensagens JSON-RPC MCP com fila e sessão fictícias: prompt, resultado associado e ausência de execução; uma sessão real continua pendente.
 - No modo experimental por projeto, a conversa recebe orientação para distinguir informações relatadas de inferências e admitir dados desconhecidos. Em teste fictício com memória vazia, o modelo local respondeu que não sabia; isso não garante ausência de erros em outras conversas.
