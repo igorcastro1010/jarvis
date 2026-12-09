@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Retomadas como “E a cor dele?” foram testadas com Ollama local em duas conversas fictícias de projetos separados: o contexto enviado e as respostas corresponderam a cada projeto. O aplicativo e os arquivos de teste foram isolados do serviço.
 - A memória experimental usa a última pergunta do usuário para buscar contexto em retomadas curtas em português, mantendo o escopo validado e sem usar texto do assistente como fonte da consulta. Os testes fictícios de delegação manual passaram sem executar o Codex.
 - Em aplicação experimental separada, duas consultas fictícias ao Ollama receberam apenas as notas de seus projetos e retornaram as cores esperadas. A limpeza temporária falhou devido ao arquivo de auditoria aberto; a instalação ativa não foi alterada.
 - O backend SQLite de referência evita gravações diretas exatamente iguais (conteúdo, fonte e metadados) numa transação, inclusive entre conexões; fontes e metadados diferentes continuam separados. A extensão compilada foi testada temporariamente e ainda não foi instalada no serviço.
