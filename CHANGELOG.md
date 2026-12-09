@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Em cópia isolada do pacote experimental, a API gravou memórias fictícias pessoal e de dois projetos, evitou duplicata, corrigiu uma delas e recuperou os três valores com Ollama após reinício da aplicação. A ativação no serviço segue bloqueada pela política do ambiente.
 - O pacote experimental foi validado em cópia isolada com Obsidian fictício e Ollama: memórias de dois projetos persistiram após reinício e foram recuperadas nos respectivos escopos. A integração autorizada ao serviço foi rejeitada pela política do ambiente antes de modificar a instalação.
 - A interface experimental com seletor de projeto compilou em cópia temporária; os testes de vínculo e persistência de escopo passaram. A inspeção visual não ocorreu porque o navegador recusou a conexão por política de rede do aplicativo.
 - O escopo pessoal experimental aceita “Pessoal” e “pessoal” como a mesma memória, evitando gravar acidentalmente em um projeto separado pela diferença de maiúsculas.
