@@ -15,6 +15,30 @@ from jarvis.memory import MemoryStore
 
 
 class ScopedApiTests(unittest.TestCase):
+    def test_followup_recalls_same_project_without_other_project_context(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = MemoryStore(root)
+            store.remember('Calendário Aurora azul', project='alfa')
+            store.remember('Calendário Aurora verde', project='beta')
+            engine = MagicMock()
+            engine.engine_id = 'ollama'
+            engine._host = 'http://127.0.0.1:11434'
+            engine.generate.return_value = {'content': 'azul', 'usage': {}, 'model': 'teste', 'finish_reason': 'stop'}
+            cfg = JarvisConfig()
+            cfg.security.enabled = False
+            cfg.analytics.enabled = False
+            cfg.traces.enabled = False
+            cfg.agent.context_from_memory = True
+            response = TestClient(create_app(engine, 'teste', config=cfg, scoped_memory=store)).post(
+                '/v1/chat/completions', json={'model': 'teste', 'jarvis_project': 'alfa', 'messages': [
+                    {'role': 'user', 'content': 'Fale do calendário Aurora', 'jarvis_project': 'alfa'},
+                    {'role': 'assistant', 'content': 'Claro', 'jarvis_project': 'alfa'},
+                    {'role': 'user', 'content': 'E a cor dele?', 'jarvis_project': 'alfa'}]})
+            self.assertEqual(response.status_code, 200, response.text)
+            sent = str(engine.generate.call_args.args[0])
+            self.assertIn('azul', sent)
+            self.assertNotIn('verde', sent)
+
     def test_explicit_memory_commands_are_scoped_and_do_not_invoke_model(self):
         import re
         with tempfile.TemporaryDirectory() as root:

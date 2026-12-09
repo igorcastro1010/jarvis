@@ -228,10 +228,10 @@ async def chat_completions(request_body: ChatCompletionRequest, request: Request
                 raise HTTPException(status_code=409, detail="Agente não suporta isolamento") from None
             use_server_agent = not request_body.stream or bool(agent._tools)
         try:
-            from jarvis.openjarvis_memory import scoped_context
+            from jarvis.openjarvis_memory import conversation_query, scoped_context
             from openjarvis.server.models import ChatMessage
 
-            context = scoped_context(store, request_body.messages[-1].content,
+            context = scoped_context(store, conversation_query(request_body.messages),
                                      project=None if project == "pessoal" else project)
             if context:
                 request_body.messages.insert(len(request_body.messages) - 1, ChatMessage(role="user", content=context))
