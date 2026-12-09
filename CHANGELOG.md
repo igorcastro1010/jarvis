@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- O backend SQLite de referência evita gravações diretas exatamente iguais (conteúdo, fonte e metadados) numa transação, inclusive entre conexões; fontes e metadados diferentes continuam separados. A extensão compilada foi testada temporariamente e ainda não foi instalada no serviço.
 - Uma conversa fictícia pela rota oficial com Ollama e SQLite separados recuperou contexto automaticamente; 17 testes oficiais de memória passaram. A gravação direta nativa ainda duplica conteúdos idênticos. Na memória experimental por escopo, resultados igualmente relevantes priorizam origem usuário e registros recentes, sem presumir veracidade.
 - `openjarvis_rust` foi compilado e instalado no ambiente do serviço com ferramentas oficiais C++; após reinício, a API reporta memória SQLite disponível. Em banco temporário, busca e correção persistiram entre processos e a substituição repetida da mesma fonte não criou duplicata. A recuperação automática por conversa e o isolamento por projeto ainda não foram homologados.
 - O serviço oficial foi iniciado novamente, reconectou o cofre pelo caminho configurado e anunciou as duas ferramentas manuais. A compilação da extensão nativa baixou as dependências Rust, mas encontrou o vinculador Microsoft C++ ausente; a instalação do pré-requisito aguarda confirmação do Windows.

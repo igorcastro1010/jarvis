@@ -3,7 +3,7 @@
 use crate::storage::traits::MemoryBackend;
 use openjarvis_core::{OpenJarvisError, RetrievalResult};
 use parking_lot::Mutex;
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use uuid::Uuid;
@@ -170,19 +170,35 @@ impl MemoryBackend for SQLiteMemory {
             .map(|m| serde_json::to_string(m).unwrap_or_default())
             .unwrap_or_else(|| "{}".to_string());
 
-        let conn = self.conn.lock();
-        conn.execute(
+        let mut conn = self.conn.lock();
+        // Serialize the lookup and insertion across separate connections too.
+        let tx = conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|e| OpenJarvisError::Io(std::io::Error::other(e.to_string())))?;
+        let existing: Option<String> = tx.query_row(
+            "SELECT id FROM documents WHERE content = ?1 AND source = ?2 AND metadata = ?3 ORDER BY rowid LIMIT 1",
+            rusqlite::params![content, source, meta_str], |row| row.get(0),
+        ).optional().map_err(|e| OpenJarvisError::Io(std::io::Error::other(e.to_string())))?;
+        if let Some(id) = existing {
+            tx.commit()
+                .map_err(|e| OpenJarvisError::Io(std::io::Error::other(e.to_string())))?;
+            return Ok(id);
+        }
+        tx.execute(
             "INSERT INTO documents (id, content, source, metadata) VALUES (?1, ?2, ?3, ?4)",
             rusqlite::params![doc_id, content, source, meta_str],
         )
         .map_err(|e| OpenJarvisError::Io(std::io::Error::other(e.to_string())))?;
 
-        let rowid = conn.last_insert_rowid();
-        conn.execute(
+        let rowid = tx.last_insert_rowid();
+        tx.execute(
             "INSERT INTO documents_fts (rowid, content, source) VALUES (?1, ?2, ?3)",
             rusqlite::params![rowid, content, source],
         )
         .map_err(|e| OpenJarvisError::Io(std::io::Error::other(e.to_string())))?;
+
+        tx.commit()
+            .map_err(|e| OpenJarvisError::Io(std::io::Error::other(e.to_string())))?;
 
         Ok(doc_id)
     }
@@ -274,6 +290,45 @@ impl MemoryBackend for SQLiteMemory {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_direct_store_idempotent_without_merging_distinct_provenance() {
+        let mem = SQLiteMemory::in_memory().unwrap();
+        let trusted = serde_json::json!({"trust": "trusted"});
+        let inferred = serde_json::json!({"trust": "untrusted"});
+        let first = mem
+            .store("calendario azul", "alpha", Some(&trusted))
+            .unwrap();
+        let repeated = mem
+            .store("calendario azul", "alpha", Some(&trusted))
+            .unwrap();
+        assert_eq!(first, repeated);
+        mem.store("calendario azul", "beta", Some(&trusted))
+            .unwrap();
+        mem.store("calendario azul", "alpha", Some(&inferred))
+            .unwrap();
+        assert_eq!(mem.count().unwrap(), 3);
+        assert_eq!(mem.retrieve("calendario", 10).unwrap().len(), 3);
+    }
+
+    #[test]
+    fn test_direct_store_deduplicates_across_connections() {
+        use std::sync::{Arc, Barrier};
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("memoria.sqlite3");
+        let first = SQLiteMemory::new(&path).unwrap();
+        let second = SQLiteMemory::new(&path).unwrap();
+        let barrier = Arc::new(Barrier::new(2));
+        let other_barrier = barrier.clone();
+        let worker = std::thread::spawn(move || {
+            other_barrier.wait();
+            second.store("calendario azul", "alpha", None).unwrap()
+        });
+        barrier.wait();
+        let id = first.store("calendario azul", "alpha", None).unwrap();
+        assert_eq!(id, worker.join().unwrap());
+        assert_eq!(first.count().unwrap(), 1);
+    }
 
     #[test]
     fn test_sqlite_store_and_retrieve() {
