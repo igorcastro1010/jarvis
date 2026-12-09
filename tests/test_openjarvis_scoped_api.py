@@ -15,6 +15,27 @@ from jarvis.memory import MemoryStore
 
 
 class ScopedApiTests(unittest.TestCase):
+    def test_personal_scope_is_case_insensitive(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = MemoryStore(root)
+            engine = MagicMock()
+            engine.engine_id = 'ollama'
+            engine._host = 'http://127.0.0.1:11434'
+            cfg = JarvisConfig()
+            cfg.security.enabled = False
+            cfg.analytics.enabled = False
+            cfg.traces.enabled = False
+            cfg.agent.context_from_memory = True
+            client = TestClient(create_app(engine, 'teste', config=cfg, scoped_memory=store))
+            response = client.post('/v1/chat/completions', json={'model': 'teste', 'jarvis_project': 'Pessoal',
+                'messages': [{'role': 'user', 'content': 'lembre pessoal: fruta fictícia melão'}]})
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(len(store.search('melão', project=None)), 1)
+            self.assertEqual(store.search('melão', project='Pessoal'), [])
+            response = client.post('/v1/chat/completions', json={'model': 'teste', 'jarvis_project': 'pessoal',
+                'messages': [{'role': 'user', 'content': 'busque memória: melão'}]})
+            self.assertIn('melão', response.json()['choices'][0]['message']['content'])
+
     def test_scoped_context_guides_uncertainty_when_nothing_was_found(self):
         with tempfile.TemporaryDirectory() as root:
             engine = MagicMock()
