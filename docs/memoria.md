@@ -30,4 +30,4 @@ Na implementação experimental, a busca pode usar relações de um grafo do mes
 
 Busca semântica por embeddings está pendente; o Graphify fornece relações inferidas, não uma busca semântica completa. Não há exclusão permanente nem confirmação conversacional para isso. O reconhecimento de voz físico e as versões anteriores seguem sem homologação física. Os dados históricos de desempenho não são benchmarks de produção.
 
-Na busca experimental por escopo, a relevância textual vem primeiro; em empate, entradas informadas pelo usuário precedem outras origens e as mais recentes vêm antes. A origem não comprova a veracidade. A memória SQLite nativa global ainda não impede duplicatas em gravações diretas nem comprova isolamento entre projetos.
+Na busca experimental por escopo, a relevância textual vem primeiro; em empate, entradas informadas pelo usuário precedem outras origens e as mais recentes vêm antes. A origem não comprova a veracidade. A memória SQLite nativa evita gravações idênticas em conteúdo, fonte e metadados, mas sua busca global não comprova isolamento entre projetos.
