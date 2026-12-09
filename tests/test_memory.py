@@ -16,6 +16,19 @@ class MemoryTests(unittest.TestCase):
 
     def tearDown(self): self.tmp.cleanup()
 
+    def test_equal_relevance_prefers_user_origin_then_recent_memory(self):
+        from unittest.mock import patch
+        from datetime import datetime, timezone
+        with patch('jarvis.memory.datetime') as clock:
+            clock.now.return_value = datetime(2026, 1, 1, tzinfo=timezone.utc)
+            old = self.store.remember('calendario azul', project='alpha', origin='usuario')
+            clock.now.return_value = datetime(2026, 1, 2, tzinfo=timezone.utc)
+            recent = self.store.remember('calendario verde', project='alpha', origin='usuario')
+            clock.now.return_value = datetime(2026, 1, 3, tzinfo=timezone.utc)
+            inferred = self.store.remember('calendario vermelho', project='alpha', origin='inferencia')
+        self.assertEqual([x['id'] for x in self.store.search('calendario', project='alpha')],
+                         [recent, old, inferred])
+
     def test_persistence_dedup_and_project_isolation(self):
         a = self.store.remember('Usar azul no aplicativo', project='alpha', category='preferencias')
         self.assertEqual(a, self.store.remember('Usar azul no aplicativo', project='alpha', category='preferencias'))

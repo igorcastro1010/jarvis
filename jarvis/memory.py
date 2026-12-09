@@ -139,7 +139,10 @@ class MemoryStore:
         for ident, category, origin, date, content in rows:
             score = len(terms & tokens(content))
             if score: result.append({'id': ident, 'category': category, 'origin': origin, 'date': date, 'content': content, '_score': score})
-        result.sort(key=lambda x: (-x['_score'], x['id']))
+        # Among equally relevant notes, prefer user-provided information and
+        # then newer records; provenance is not proof that a claim is true.
+        result.sort(key=lambda x: (x['date'], x['id']), reverse=True)
+        result.sort(key=lambda x: (-x['_score'], x['origin'] != 'usuario'))
         for item in result: item.pop('_score')
         return result[:min(max(limit, 0), 10)]
 
