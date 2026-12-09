@@ -15,6 +15,7 @@ import {
   resolveChatEngine,
 } from '../../lib/chat-telemetry';
 import { MicButton } from './MicButton';
+import { ContinuousVoice } from './ContinuousVoice';
 import { useSpeech } from '../../hooks/useSpeech';
 import type {
   ChatMessage,
@@ -648,6 +649,7 @@ export function InputArea() {
         </div>
       )}
       <div className="mb-2 flex flex-col gap-1">
+        <ContinuousVoice />
         <div className="flex items-center gap-2">
           <button type="button" onClick={voiceStatus ? stopVoice : startVoice}
             disabled={!voiceStatus && (!speechEnabled || !speechAvailable || streamState.isStreaming || !selectedModel)}
