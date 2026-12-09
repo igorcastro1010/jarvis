@@ -83,6 +83,7 @@ class VoiceCoordinator:
     def unmute(self):
         with self._lock:
             if not self._closed:
+                self.error = None
                 self._session.unmute()
 
     def expire(self, now=None):

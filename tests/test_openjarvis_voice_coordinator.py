@@ -23,6 +23,16 @@ class Playback:
 
 
 class VoiceCoordinatorTests(unittest.TestCase):
+    def test_unmute_clears_previous_processing_error(self):
+        def fail(*_): raise RuntimeError('falha fictícia')
+        coordinator = VoiceCoordinator(fail, lambda _: Playback(), clock=lambda: 1)
+        self.addCleanup(coordinator.close)
+        coordinator.accept_text('Jarvis teste', 0)
+        coordinator.wait(3)
+        self.assertIsNotNone(coordinator.error)
+        coordinator.unmute()
+        self.assertIsNone(coordinator.error)
+
     def test_continues_with_bounded_history_and_returns_to_waiting(self):
         calls = []
         def respond(text, history):

@@ -320,6 +320,10 @@ def create_app(
     # AuthMiddleware never sees WS upgrade requests). Empty = auth disabled.
     app.state.api_key = api_key
 
+    from openjarvis.server.continuous_voice import install_continuous_voice
+
+    install_continuous_voice(app)
+
     @app.on_event("shutdown")
     async def _shutdown_managed_runtime() -> None:
         # Quiesce every producer before touching the shared MCP pool. Route
