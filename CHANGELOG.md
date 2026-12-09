@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Em aplicação experimental separada, duas consultas fictícias ao Ollama receberam apenas as notas de seus projetos e retornaram as cores esperadas. A limpeza temporária falhou devido ao arquivo de auditoria aberto; a instalação ativa não foi alterada.
 - O backend SQLite de referência evita gravações diretas exatamente iguais (conteúdo, fonte e metadados) numa transação, inclusive entre conexões; fontes e metadados diferentes continuam separados. A extensão compilada foi testada temporariamente e ainda não foi instalada no serviço.
 - Uma conversa fictícia pela rota oficial com Ollama e SQLite separados recuperou contexto automaticamente; 17 testes oficiais de memória passaram. A gravação direta nativa ainda duplica conteúdos idênticos. Na memória experimental por escopo, resultados igualmente relevantes priorizam origem usuário e registros recentes, sem presumir veracidade.
 - `openjarvis_rust` foi compilado e instalado no ambiente do serviço com ferramentas oficiais C++; após reinício, a API reporta memória SQLite disponível. Em banco temporário, busca e correção persistiram entre processos e a substituição repetida da mesma fonte não criou duplicata. A recuperação automática por conversa e o isolamento por projeto ainda não foram homologados.
