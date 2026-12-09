@@ -22,6 +22,8 @@ Para instalar e iniciar a conversa local por voz, consulte [docs/voz.md](docs/vo
 
 Para a versão experimental em segundo plano, bandeja e inicialização opcional, consulte [docs/assistente.md](docs/assistente.md). Os modos de voz usam o mesmo bloqueio e devem ser testados em sequência.
 
+A memória SQLite nativa está instalada no serviço local; a recuperação automática em conversa e o isolamento entre projetos ainda exigem validação. A substituição de uma mesma fonte foi testada com dados fictícios.
+
 Para a memória local experimental, comandos, privacidade, backup e Graphify, consulte [docs/memoria.md](docs/memoria.md).
 
 O cadastro e a fila para Codex estão disponíveis, mas o executor automático ainda está bloqueado; a investigação da V0.5.3 está em [docs/codex.md](docs/codex.md).

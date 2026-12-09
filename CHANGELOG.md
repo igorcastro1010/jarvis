@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- `openjarvis_rust` foi compilado e instalado no ambiente do serviço com ferramentas oficiais C++; após reinício, a API reporta memória SQLite disponível. Em banco temporário, busca e correção persistiram entre processos e a substituição repetida da mesma fonte não criou duplicata. A recuperação automática por conversa e o isolamento por projeto ainda não foram homologados.
 - O serviço oficial foi iniciado novamente, reconectou o cofre pelo caminho configurado e anunciou as duas ferramentas manuais. A compilação da extensão nativa baixou as dependências Rust, mas encontrou o vinculador Microsoft C++ ausente; a instalação do pré-requisito aguarda confirmação do Windows.
 - A interface oficial foi aberta; suas configurações informaram memória nativa indisponível por ausência de `openjarvis_rust`. A resolução Rust offline também encontrou `once_cell` ausente no cache. Nenhuma extensão foi instalada no serviço.
 - Extração Graphify com Ollama e recuperação de relações foram validadas com notas fictícias em ambiente temporário isolado; a instalação existente não foi alterada. As rotas experimentais recusam proxy sem exceção de loopback e a extração remove variáveis com nomes reconhecidos de credenciais.
