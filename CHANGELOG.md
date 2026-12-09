@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Adicionado coordenador experimental de voz com histórico limitado, cancelamento de respostas atrasadas, interrupção de reprodução e limpeza por inatividade; testado com adaptadores fictícios. Ainda não está ligado aos dispositivos nem ao serviço.
 - Preparada no OpenJarvis uma máquina de estados experimental para ativação por Jarvis, continuidade, inatividade, silenciamento e interrupção; testes usam transcrições fictícias. Ainda falta conectá-la à captura, reprodução e interface, além de homologar áudio físico.
 - Na cópia experimental, uma verificação do conteúdo enviado ao Ollama confirmou a separação entre memória pessoal, dois projetos e base global fictícia para três consultas; a instalação no serviço permanece bloqueada pela política do ambiente.
 - Em cópia isolada do pacote experimental, a API gravou memórias fictícias pessoal e de dois projetos, evitou duplicata, corrigiu uma delas e recuperou os três valores com Ollama após reinício da aplicação. A ativação no serviço segue bloqueada pela política do ambiente.
