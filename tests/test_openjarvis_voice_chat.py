@@ -50,6 +50,16 @@ class LocalChatTests(unittest.TestCase):
         adapter = LocalChatAdapter(self.app, self.loop, environment={})
         self.assertEqual(adapter('teste', []), 'resposta do motor fictício')
 
+    def test_guardrails_can_wrap_multi_engine_with_local_model(self):
+        from openjarvis.engine.multi import MultiEngine
+        from openjarvis.security.guardrails import GuardrailsEngine
+        engine = self.app.state.engine
+        engine.list_models = lambda: ['qwen3:8b']
+        wrapped = GuardrailsEngine.__new__(GuardrailsEngine)
+        wrapped._engine = MultiEngine([('ollama', engine)])
+        self.app.state.engine = wrapped
+        self.assertEqual(LocalChatAdapter(self.app, self.loop, environment={})('teste', []), 'resposta fictícia')
+
     def test_rejects_remote_engines_cloud_models_and_unsafe_proxy(self):
         for engine, model, env in [
             (SimpleNamespace(engine_id='ollama', _host='http://example.com:11434'), 'local', {}),

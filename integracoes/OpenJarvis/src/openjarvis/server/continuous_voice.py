@@ -2,6 +2,7 @@
 
 import asyncio
 import ipaddress
+import logging
 import os
 from urllib.parse import urlsplit
 
@@ -54,6 +55,17 @@ def install_continuous_voice(app, *, enabled=None, runtime_factory=_runtime_fact
     app.state.continuous_voice = None
     app.state.continuous_voice_error = None
 
+    @app.middleware('http')
+    async def constrain_voice_engine(request: Request, call_next):
+        from openjarvis.speech.voice_policy import local_voice_request
+        is_voice = (request.url.path == '/v1/chat/completions'
+                    and request.headers.get('x-openjarvis-local-voice') == '1')
+        token = local_voice_request.set(is_voice)
+        try:
+            return await call_next(request)
+        finally:
+            local_voice_request.reset(token)
+
     @app.on_event('startup')
     async def start_continuous_voice():
         runtime = None
@@ -61,7 +73,8 @@ def install_continuous_voice(app, *, enabled=None, runtime_factory=_runtime_fact
             runtime = runtime_factory(app, asyncio.get_running_loop())
             runtime.start()
             app.state.continuous_voice = runtime
-        except Exception:
+        except Exception as exc:
+            logging.getLogger('openjarvis.server').warning('Falha ao iniciar voz local: %s', exc)
             if runtime is not None:
                 runtime.close()
             app.state.continuous_voice_error = 'Não foi possível iniciar a voz local.'

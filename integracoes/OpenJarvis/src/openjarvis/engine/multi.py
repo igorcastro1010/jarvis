@@ -56,19 +56,22 @@ class MultiEngine(InferenceEngine):
         """Find the engine that owns a model, refreshing the map once if needed."""
         engine = self._model_map.get(model)
         if engine is not None:
-            return engine
+            from openjarvis.speech.voice_policy import require_local_voice_engine
+            return require_local_voice_engine(engine)
         # Refresh and retry (a new model may have been pulled)
         self._refresh_map()
         engine = self._model_map.get(model)
         if engine is not None:
-            return engine
+            from openjarvis.speech.voice_policy import require_local_voice_engine
+            return require_local_voice_engine(engine)
         # If model looks like a cloud model, route to the cloud engine
         # rather than falling back to the local engine (which would 404).
         if any(model.startswith(p) for p in self._CLOUD_PREFIXES):
             for key, eng in self._engines:
                 if key == "cloud":
                     logger.info("Routing cloud model %r to cloud engine", model)
-                    return eng
+                    from openjarvis.speech.voice_policy import require_local_voice_engine
+                    return require_local_voice_engine(eng)
         # Non-cloud models: do NOT silently fall back to cloud. A transient
         # vLLM outage during a long agentic run would otherwise route every
         # call to cloud, producing confusing "invalid model ID" errors

@@ -18,6 +18,30 @@ class Runtime:
 
 
 class VoiceServerTests(unittest.TestCase):
+    def test_voice_marker_reaches_engine_worker_and_blocks_remote_dispatch(self):
+        from openjarvis.engine.multi import MultiEngine
+        from openjarvis.server.routes import router
+        calls = []
+        class Remote:
+            engine_id = 'remote'
+            def list_models(self): return ['modelo:local']
+            def generate(self, *_args, **_kwargs):
+                calls.append(True)
+                return {'content': 'não deve ser chamado pela voz'}
+        app = FastAPI()
+        app.state.engine = MultiEngine([('remote', Remote())])
+        app.state.agent, app.state.model = None, 'modelo:local'
+        app.include_router(router)
+        install_continuous_voice(app, enabled=True, runtime_factory=lambda *_: Runtime())
+        body = {'model': 'modelo:local', 'messages': [{'role': 'user', 'content': 'teste'}]}
+        with TestClient(app, client=('127.0.0.1', 1234), raise_server_exceptions=False) as client:
+            response = client.post('/v1/chat/completions', json=body,
+                                   headers={'X-OpenJarvis-Local-Voice': '1'})
+            self.assertEqual(response.status_code, 500)
+            self.assertEqual(calls, [])
+            self.assertEqual(client.post('/v1/chat/completions', json=body).status_code, 200)
+            self.assertEqual(calls, [True])
+
     def test_opt_in_lifecycle_and_local_controls(self):
         app, runtime = FastAPI(), Runtime()
         install_continuous_voice(app, enabled=True, runtime_factory=lambda *_: runtime)
