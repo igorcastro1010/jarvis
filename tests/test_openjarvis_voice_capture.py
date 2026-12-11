@@ -32,6 +32,7 @@ class VoiceCaptureTests(unittest.TestCase):
         self.assertTrue(delivered.wait(3))
         capture.mute()
         data = capture.diagnostics
+        self.assertGreaterEqual(data['blocks'], 5)
         self.assertGreaterEqual(data['above_threshold'], 3)
         self.assertGreaterEqual(data['segments'], 1)
         self.assertGreaterEqual(data['transcriptions'], 1)

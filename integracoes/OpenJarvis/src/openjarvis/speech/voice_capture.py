@@ -64,6 +64,7 @@ class VoiceCapture:
         self._epoch = 0
         self._thread = None
         self._segments = 0
+        self._blocks = 0
         self._above_threshold = 0
         self._transcriptions = 0
         self._accepted = 0
@@ -73,7 +74,7 @@ class VoiceCapture:
     def diagnostics(self):
         """Contadores em memória; não armazenam áudio nem transcrições."""
         with self._condition:
-            return {'above_threshold': self._above_threshold, 'segments': self._segments, 'transcriptions': self._transcriptions,
+            return {'blocks': self._blocks, 'above_threshold': self._above_threshold, 'segments': self._segments, 'transcriptions': self._transcriptions,
                     'accepted': self._accepted}
 
     def start(self):
@@ -126,8 +127,9 @@ class VoiceCapture:
                         if not self._valid(epoch):
                             break
                         segment = detector.feed(bytes(data))
-                        if detector.last_loud:
-                            with self._condition:
+                        with self._condition:
+                            self._blocks += 1
+                            if detector.last_loud:
                                 self._above_threshold += 1
                         if self._on_idle is not None:
                             self._on_idle()

@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- O diagnóstico passou a contar blocos lidos sem armazenar amostras. No serviço instalado, o contador avançou 48 blocos em três segundos; a captura de fala e o reconhecimento ainda dependem do teste do usuário.
 - Acrescentados contadores locais, apenas em memória, para diagnosticar blocos acima do limiar, segmentos, transcrições concluídas e falas aceitas. Eles não armazenam áudio ou texto; o diagnóstico da ativação real continua pendente.
 - Corrigida a interface para que o clique em “Conversar por voz” habilite a preferência de voz, quando servidor e modelo estiverem disponíveis, e indique o motivo nos demais casos. A compilação passou a servir fontes e SVG localmente, sem alterar a CSP. A ativação por “Jarvis” ainda está em investigação com microfone real.
 - A instalação oficial do Habblaud foi localizada, mas não respondia localmente. Uma tentativa de iniciá-la em segundo plano com as restrições existentes foi rejeitada pela revisão automática (“blocked by policy”); nenhuma inicialização foi realizada.
