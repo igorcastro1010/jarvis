@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- O comando configurado no atalho de inicialização iniciou o OpenJarvis com o serviço parado; a API de voz voltou à espera sem erro. O teste não incluiu reiniciar o Windows.
 - Os seis estados do controle de voz e seus rótulos acessíveis passaram em testes de renderização; a inspeção visual no navegador permanece pendente.
 - O coordenador completo passou por teste com entrada sintética, modelos instalados e saída silenciosa no dispositivo, observando processamento, resposta e retorno à espera. A inicialização discreta foi habilitada e o atalho conferido; o comportamento após reiniciar o Windows e a fala humana seguem pendentes.
 - Um teste com fala sintética usou segmentação e Faster-Whisper reais, conversa no Ollama instalado e síntese Kokoro offline, retornando à espera. O reconhecimento trocou algumas palavras e também transcreveu “Jarvis” como “Jervis”; essa variação de palavra inteira passou a ser aceita. A voz humana ainda não foi homologada.
