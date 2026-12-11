@@ -88,7 +88,8 @@ def install_continuous_voice(app, *, enabled=None, runtime_factory=_runtime_fact
     def status():
         runtime = app.state.continuous_voice
         error = app.state.continuous_voice_error or (runtime.error if runtime else None)
-        return {'state': 'error' if error else (runtime.state if runtime else 'muted'), 'error': error}
+        return {'state': 'error' if error else (runtime.state if runtime else 'muted'), 'error': error,
+                'diagnostics': getattr(runtime, 'diagnostics', None) if runtime else None}
 
     @app.get('/v1/speech/continuous')
     async def voice_status(request: Request):

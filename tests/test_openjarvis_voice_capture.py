@@ -16,6 +16,28 @@ QUIET = bytes(2048)
 
 
 class VoiceCaptureTests(unittest.TestCase):
+    def test_diagnostics_count_segments_and_wake_without_saving_text(self):
+        delivered = threading.Event()
+        class Stream:
+            def __enter__(self): self.frames = iter([LOUD, LOUD, LOUD, QUIET, QUIET]); return self
+            def __exit__(self, *_): pass
+            def read(self, _): return next(self.frames), False
+        class Backend:
+            def transcribe(self, *_args, **_kwargs): return SimpleNamespace(text='Jarvis informação fictícia')
+        def on_text(_): delivered.set(); return 'answer'
+        capture = VoiceCapture(Backend(), on_text, stream_factory=Stream,
+                               segmenter_factory=lambda: SpeechSegmenter(silence_chunks=2, min_speech_chunks=3))
+        self.addCleanup(capture.close)
+        capture.start()
+        self.assertTrue(delivered.wait(3))
+        capture.mute()
+        data = capture.diagnostics
+        self.assertGreaterEqual(data['above_threshold'], 3)
+        self.assertGreaterEqual(data['segments'], 1)
+        self.assertGreaterEqual(data['transcriptions'], 1)
+        self.assertGreaterEqual(data['accepted'], 1)
+        self.assertNotIn('informação fictícia', str(data))
+
     def test_segmenter_discards_noise_and_returns_bounded_wav_after_silence(self):
         detector = SpeechSegmenter(silence_chunks=2, min_speech_chunks=3, max_chunks=8)
         self.assertIsNone(detector.feed(LOUD))
@@ -51,6 +73,8 @@ class VoiceCaptureTests(unittest.TestCase):
         release.set()
         capture.close()
         self.assertEqual(received, [])
+        self.assertEqual(capture.diagnostics['transcriptions'], 0)
+        self.assertEqual(capture.diagnostics['accepted'], 0)
 
 
 if __name__ == '__main__':

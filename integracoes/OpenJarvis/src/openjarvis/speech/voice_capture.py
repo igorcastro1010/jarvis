@@ -18,6 +18,7 @@ class SpeechSegmenter:
             raise ValueError('Parâmetros de captura inválidos')
         self.threshold, self.silence_chunks = threshold, silence_chunks
         self.min_speech_chunks, self.max_chunks = min_speech_chunks, max_chunks
+        self.last_loud = False
         self.reset()
 
     def reset(self):
@@ -29,6 +30,7 @@ class SpeechSegmenter:
         if not data or len(data) % 2:
             raise ValueError('Bloco de áudio inválido')
         loud = _rms(data) >= self.threshold
+        self.last_loud = loud
         if loud:
             self.loud += 1
             self.quiet = 0
@@ -61,7 +63,18 @@ class VoiceCapture:
         self._closed = False
         self._epoch = 0
         self._thread = None
+        self._segments = 0
+        self._above_threshold = 0
+        self._transcriptions = 0
+        self._accepted = 0
         self.error = None
+
+    @property
+    def diagnostics(self):
+        """Contadores em memória; não armazenam áudio nem transcrições."""
+        with self._condition:
+            return {'above_threshold': self._above_threshold, 'segments': self._segments, 'transcriptions': self._transcriptions,
+                    'accepted': self._accepted}
 
     def start(self):
         with self._condition:
@@ -113,14 +126,23 @@ class VoiceCapture:
                         if not self._valid(epoch):
                             break
                         segment = detector.feed(bytes(data))
+                        if detector.last_loud:
+                            with self._condition:
+                                self._above_threshold += 1
                         if self._on_idle is not None:
                             self._on_idle()
                 if segment is None or not self._valid(epoch):
                     continue
+                with self._condition:
+                    if not self._valid(epoch):
+                        continue
+                    self._segments += 1
                 result = self._backend.transcribe(segment, format='wav', language='pt')
                 with self._condition:
-                    if self._enabled and not self._closed and self._epoch == epoch and result.text.strip():
-                        self._on_text(result.text)
+                    if self._enabled and not self._closed and self._epoch == epoch:
+                        self._transcriptions += 1
+                        if result.text.strip() and self._on_text(result.text) in ('ready', 'answer'):
+                            self._accepted += 1
             except Exception:
                 with self._condition:
                     if self._epoch == epoch and not self._closed:

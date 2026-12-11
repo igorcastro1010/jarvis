@@ -30,6 +30,10 @@ class VoiceRuntime:
     def error(self):
         return self._capture.error or self._coordinator.error
 
+    @property
+    def diagnostics(self):
+        return self._capture.diagnostics
+
     def start(self):
         with self._lock:
             if self._closed:

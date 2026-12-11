@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Acrescentados contadores locais, apenas em memória, para diagnosticar blocos acima do limiar, segmentos, transcrições concluídas e falas aceitas. Eles não armazenam áudio ou texto; o diagnóstico da ativação real continua pendente.
 - Corrigida a interface para que o clique em “Conversar por voz” habilite a preferência de voz, quando servidor e modelo estiverem disponíveis, e indique o motivo nos demais casos. A compilação passou a servir fontes e SVG localmente, sem alterar a CSP. A ativação por “Jarvis” ainda está em investigação com microfone real.
 - A instalação oficial do Habblaud foi localizada, mas não respondia localmente. Uma tentativa de iniciá-la em segundo plano com as restrições existentes foi rejeitada pela revisão automática (“blocked by policy”); nenhuma inicialização foi realizada.
 - Após iniciar o serviço pela configuração de voz, a API informou memória SQLite disponível com recuperação contextual, e o catálogo MCP listou ferramentas de grafo, pendências do projeto, lembretes e delegação manual. A listagem não comprova a execução de cada ferramenta; não foi identificado um processo Habblaud ativo.
