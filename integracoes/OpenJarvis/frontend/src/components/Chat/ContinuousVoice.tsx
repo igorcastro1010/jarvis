@@ -13,6 +13,18 @@ const labels: Record<VoiceState, string> = {
   error: 'Voz contínua indisponível',
 };
 
+export function ContinuousVoiceView({ status, busy, onToggle }: {
+  status: VoiceStatus; busy: boolean; onToggle: () => void;
+}) {
+  return <div className="flex items-center gap-2 text-xs">
+    <span role="status" aria-live="polite">Voz contínua: {labels[status.state]}</span>
+    <button type="button" onClick={onToggle} disabled={busy}
+      className="rounded border px-2 py-1 disabled:opacity-40">
+      {status.state === 'error' ? 'Tentar novamente' : status.state === 'muted' ? 'Reativar microfone' : 'Silenciar microfone'}
+    </button>
+  </div>;
+}
+
 export function ContinuousVoice() {
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const [busy, setBusy] = useState(false);
@@ -52,11 +64,5 @@ export function ContinuousVoice() {
   };
 
   if (!status) return null;
-  return <div className="flex items-center gap-2 text-xs">
-    <span role="status" aria-live="polite">Voz contínua: {labels[status.state]}</span>
-    <button type="button" onClick={() => void toggle()} disabled={busy}
-      className="rounded border px-2 py-1 disabled:opacity-40">
-      {status.state === 'error' ? 'Tentar novamente' : status.state === 'muted' ? 'Reativar microfone' : 'Silenciar microfone'}
-    </button>
-  </div>;
+  return <ContinuousVoiceView status={status} busy={busy} onToggle={() => void toggle()} />;
 }

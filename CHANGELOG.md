@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Os seis estados do controle de voz e seus rótulos acessíveis passaram em testes de renderização; a inspeção visual no navegador permanece pendente.
 - O coordenador completo passou por teste com entrada sintética, modelos instalados e saída silenciosa no dispositivo, observando processamento, resposta e retorno à espera. A inicialização discreta foi habilitada e o atalho conferido; o comportamento após reiniciar o Windows e a fala humana seguem pendentes.
 - Um teste com fala sintética usou segmentação e Faster-Whisper reais, conversa no Ollama instalado e síntese Kokoro offline, retornando à espera. O reconhecimento trocou algumas palavras e também transcreveu “Jarvis” como “Jervis”; essa variação de palavra inteira passou a ser aceita. A voz humana ainda não foi homologada.
 - Voz contínua integrada experimentalmente ao serviço instalado, com backup e interface compilada a partir dos arquivos oficiais sem a memória por projeto. A API confirmou espera e silenciamento; Ollama respondeu localmente e Kokoro gerou WAV offline. A ativação e a reprodução físicas e a inspeção visual seguem pendentes.
