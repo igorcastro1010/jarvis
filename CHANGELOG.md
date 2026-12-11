@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- A instalação oficial do Habblaud foi localizada, mas não respondia localmente. Uma tentativa de iniciá-la em segundo plano com as restrições existentes foi rejeitada pela revisão automática (“blocked by policy”); nenhuma inicialização foi realizada.
 - Após iniciar o serviço pela configuração de voz, a API informou memória SQLite disponível com recuperação contextual, e o catálogo MCP listou ferramentas de grafo, pendências do projeto, lembretes e delegação manual. A listagem não comprova a execução de cada ferramenta; não foi identificado um processo Habblaud ativo.
 - O comando configurado no atalho de inicialização iniciou o OpenJarvis com o serviço parado; a API de voz voltou à espera sem erro. O teste não incluiu reiniciar o Windows.
 - Os seis estados do controle de voz e seus rótulos acessíveis passaram em testes de renderização; a inspeção visual no navegador permanece pendente.
