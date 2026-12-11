@@ -7,6 +7,11 @@ from openjarvis.speech.wake_session import WakeSession
 
 
 class WakeSessionTests(unittest.TestCase):
+    def test_recognition_variant_jervis_is_a_whole_wake_word(self):
+        session = WakeSession()
+        self.assertEqual(session.heard('superjervis', 0)[0], 'ignore')
+        self.assertEqual(session.heard('Jervis diga olá', 1)[:2], ('answer', 'diga olá'))
+
     def test_wake_conversation_and_timeout(self):
         session = WakeSession(timeout_seconds=30)
         self.assertEqual(session.heard('conversa comum', 0), ('ignore', '', None))

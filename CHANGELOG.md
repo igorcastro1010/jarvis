@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Um teste com fala sintética usou segmentação e Faster-Whisper reais, conversa no Ollama instalado e síntese Kokoro offline, retornando à espera. O reconhecimento trocou algumas palavras e também transcreveu “Jarvis” como “Jervis”; essa variação de palavra inteira passou a ser aceita. A voz humana ainda não foi homologada.
 - Voz contínua integrada experimentalmente ao serviço instalado, com backup e interface compilada a partir dos arquivos oficiais sem a memória por projeto. A API confirmou espera e silenciamento; Ollama respondeu localmente e Kokoro gerou WAV offline. A ativação e a reprodução físicas e a inspeção visual seguem pendentes; inicialização automática não foi habilitada.
 - Preparado iniciador discreto do OpenJarvis com verificação da extensão instalada e da porta; não foi habilitado na inicialização. Um teste integrado percorreu captura fictícia, transcrição simulada, rota real de conversa com motor fictício e interrupção da reprodução.
 - Voz contínua experimental conecta captura e transcrição locais, coordenador, síntese Kokoro, rota de conversa e controles do servidor; a implementação permanece opt-in. Testes automatizados usam áudio e dispositivos fictícios. A inicialização no Windows, o consumo e a operação física ainda não foram validados.

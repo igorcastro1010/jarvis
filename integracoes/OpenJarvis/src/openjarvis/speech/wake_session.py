@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from threading import RLock
 
-_WAKE = re.compile(r'\bjarvis\b', re.IGNORECASE)
+_WAKE = re.compile(r'\bj[ae]rvis\b', re.IGNORECASE)
 _END = {'encerrar conversa', 'terminar conversa', 'finalizar conversa'}
 _STOP = {'pare', 'parar', 'silêncio', 'silencio', 'interromper'}
 
