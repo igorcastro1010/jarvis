@@ -4,7 +4,7 @@
 
 O OpenJarvis oficial é o serviço local em uso; este repositório mantém sua cópia de referência em `integracoes/OpenJarvis`, a integração MCP restrita em `integracoes/mcp-local` e o Habblaud em `integracoes/Habblaud`. Ollama, Obsidian e Graphify são componentes locais separados. A pasta `jarvis/` contém o núcleo experimental anterior e não é o servidor OpenJarvis em execução.
 
-A voz contínua para o OpenJarvis está em desenvolvimento e ainda não está instalada no serviço. Captura, conversa e cancelamento passaram por teste integrado com áudio e motor fictícios; os controles visuais, a inicialização automática e o áudio real ainda precisam de validação. O iniciador preparado não cria atalho enquanto a extensão estiver ausente.
+A voz contínua experimental está integrada ao serviço local e pode ser avaliada seguindo [as instruções de homologação](docs/openjarvis-voz.md). O Ollama respondeu por rota local e o Kokoro gerou áudio offline; a ativação falada, os controles visuais e o som físico ainda precisam ser testados. A inicialização automática permanece desativada.
 
 A delegação ao Codex é manual: o usuário copia o prompt, envia e autoriza no aplicativo oficial. O MCP pode consultar em leitura a sessão associada; a resposta não comprova o resultado. A execução automática continua bloqueada. A disponibilidade pelo protocolo local não substitui a homologação pela interface e por uma sessão real.
 
