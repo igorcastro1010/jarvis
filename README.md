@@ -4,6 +4,8 @@
 
 O OpenJarvis oficial é o serviço local em uso; este repositório mantém sua cópia de referência em `integracoes/OpenJarvis`, a integração MCP restrita em `integracoes/mcp-local` e o Habblaud em `integracoes/Habblaud`. Ollama, Obsidian e Graphify são componentes locais separados. A pasta `jarvis/` contém o núcleo experimental anterior e não é o servidor OpenJarvis em execução.
 
+A voz contínua para o OpenJarvis está em desenvolvimento e ainda não está instalada no serviço. Captura, conversa e cancelamento passaram por teste integrado com áudio e motor fictícios; os controles visuais, a inicialização automática e o áudio real ainda precisam de validação. O iniciador preparado não cria atalho enquanto a extensão estiver ausente.
+
 A delegação ao Codex é manual: o usuário copia o prompt, envia e autoriza no aplicativo oficial. O MCP pode consultar em leitura a sessão associada; a resposta não comprova o resultado. A execução automática continua bloqueada. A disponibilidade pelo protocolo local não substitui a homologação pela interface e por uma sessão real.
 
 O núcleo antigo possui notas Markdown por escopo, índice local e invalidação de grafos. A cópia de referência do OpenJarvis contém uma rota experimental opt-in de recuperação por projeto, testada com dados fictícios e desativada na instalação. Ela aceita o orquestrador com subconjunto restrito de ferramentas; o seletor de conversa também está desativado por padrão. Não presumir que notas criadas no núcleo antigo sejam recuperadas no OpenJarvis instalado. Consulte o backlog antes de ativar integrações ou alterar permissões.

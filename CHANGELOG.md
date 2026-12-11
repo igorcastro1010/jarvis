@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Preparado iniciador discreto do OpenJarvis com verificação da extensão instalada e da porta; não foi habilitado na inicialização. Um teste integrado percorreu captura fictícia, transcrição simulada, rota real de conversa com motor fictício e interrupção da reprodução.
 - Voz contínua experimental conecta captura e transcrição locais, coordenador, síntese Kokoro, rota de conversa e controles do servidor no código; permanece desativada por padrão e não foi instalada no serviço. Testes usam áudio, motor e dispositivos fictícios. Interface preparada com indicadores e silenciamento, mas ainda sem compilação completa nem inspeção visual. A inicialização no Windows, o consumo e a operação física ainda não foram validados.
 - Na cópia experimental, uma verificação do conteúdo enviado ao Ollama confirmou a separação entre memória pessoal, dois projetos e base global fictícia para três consultas; a instalação no serviço permanece bloqueada pela política do ambiente.
 - Em cópia isolada do pacote experimental, a API gravou memórias fictícias pessoal e de dois projetos, evitou duplicata, corrigiu uma delas e recuperou os três valores com Ollama após reinício da aplicação. A ativação no serviço segue bloqueada pela política do ambiente.
