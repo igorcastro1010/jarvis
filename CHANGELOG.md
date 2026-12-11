@@ -1,6 +1,7 @@
 # Histórico
 
 ## Não lançado
+- Após iniciar o serviço pela configuração de voz, a API informou memória SQLite disponível com recuperação contextual, e o catálogo MCP listou ferramentas de grafo, pendências do projeto, lembretes e delegação manual. A listagem não comprova a execução de cada ferramenta; não foi identificado um processo Habblaud ativo.
 - O comando configurado no atalho de inicialização iniciou o OpenJarvis com o serviço parado; a API de voz voltou à espera sem erro. O teste não incluiu reiniciar o Windows.
 - Os seis estados do controle de voz e seus rótulos acessíveis passaram em testes de renderização; a inspeção visual no navegador permanece pendente.
 - O coordenador completo passou por teste com entrada sintética, modelos instalados e saída silenciosa no dispositivo, observando processamento, resposta e retorno à espera. A inicialização discreta foi habilitada e o atalho conferido; o comportamento após reiniciar o Windows e a fala humana seguem pendentes.
