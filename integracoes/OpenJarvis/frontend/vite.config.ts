@@ -43,6 +43,7 @@ export default defineConfig({
     }),
   ],
   build: {
+    assetsInlineLimit: 0,
     outDir: '../src/openjarvis/server/static',
     emptyOutDir: true,
     // Preserve the Vite 6 browser baseline for existing desktop webviews.

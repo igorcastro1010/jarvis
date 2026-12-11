@@ -1,6 +1,6 @@
 # Homologação da voz contínua no OpenJarvis
 
-A voz está experimentalmente integrada ao serviço local. Os controles aparecem na conversa; o servidor deve informar `Voz contínua: Aguardando “Jarvis”`. O microfone é ativado quando o serviço inicia com a opção de voz habilitada. A execução automática do Codex continua bloqueada.
+A voz está experimentalmente integrada ao serviço local. A primeira homologação física não obteve resposta ao dizer “Jarvis”; a causa permanece em investigação. Os controles aparecem na conversa; o servidor deve informar `Voz contínua: Aguardando “Jarvis”`. O microfone é ativado quando o serviço inicia com a opção de voz habilitada. O botão manual foi corrigido e pode exigir recarregar a página. A execução automática do Codex continua bloqueada.
 
 1. Abra `http://127.0.0.1:8765/` no navegador local e confira o indicador de voz.
 2. Diga “Jarvis, que horas são?” e aguarde a resposta. Observe os estados de processamento e resposta.

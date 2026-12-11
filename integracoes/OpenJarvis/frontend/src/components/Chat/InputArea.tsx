@@ -16,6 +16,7 @@ import {
 } from '../../lib/chat-telemetry';
 import { MicButton } from './MicButton';
 import { ContinuousVoice } from './ContinuousVoice';
+import { voiceButtonReason } from './voice-button';
 import { useSpeech } from '../../hooks/useSpeech';
 import type {
   ChatMessage,
@@ -99,6 +100,7 @@ export function InputArea() {
   const messages = useAppStore((s) => s.messages);
   const activeProject = useAppStore((s) => s.conversations.find((conversation) => conversation.id === s.activeId)?.jarvisProject);
   const speechEnabled = useAppStore((s) => s.settings.speechEnabled);
+  const updateSettings = useAppStore((s) => s.updateSettings);
   const maxTokens = useAppStore((s) => s.settings.maxTokens);
   const temperature = useAppStore((s) => s.settings.temperature);
   const createConversation = useAppStore((s) => s.createConversation);
@@ -140,6 +142,7 @@ export function InputArea() {
   }, [selectedModel, streamState.isStreaming, resetStream]);
 
   const micDisabled = !speechEnabled || !speechAvailable || streamState.isStreaming || !!voiceStatus;
+  const voiceUnavailableReason = voiceButtonReason(speechAvailable, streamState.isStreaming, selectedModel);
   const micReason: 'not-enabled' | 'no-backend' | 'streaming' | undefined =
     !speechEnabled ? 'not-enabled'
     : !speechAvailable ? 'no-backend'
@@ -651,12 +654,17 @@ export function InputArea() {
       <div className="mb-2 flex flex-col gap-1">
         <ContinuousVoice />
         <div className="flex items-center gap-2">
-          <button type="button" onClick={voiceStatus ? stopVoice : startVoice}
-            disabled={!voiceStatus && (!speechEnabled || !speechAvailable || streamState.isStreaming || !selectedModel)}
+          <button type="button" onClick={voiceStatus ? stopVoice : () => {
+              if (!speechEnabled) updateSettings({ speechEnabled: true });
+              void startVoice();
+            }}
+            disabled={!voiceStatus && !!voiceUnavailableReason}
+            title={!voiceStatus ? voiceUnavailableReason || 'Iniciar conversa por voz' : 'Parar conversa por voz'}
             className="px-3 py-1 rounded-full text-xs disabled:opacity-40"
             style={{ background: 'var(--color-accent)', color: 'white' }}>
             {voiceStatus ? `${voiceStatus} Parar conversa` : 'Conversar por voz'}
           </button>
+          {!voiceStatus && voiceUnavailableReason && <span role="status" className="text-xs">{voiceUnavailableReason}</span>}
           <button
             type="button"
             onClick={() => setDeepResearch(!deepResearch)}
